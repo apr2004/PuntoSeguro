@@ -45,7 +45,19 @@
 
 **Evaluación prevista:** responde con empatía a una consulta directa sin etiquetar ni confirmar el caso.
 
-## Comprobaciones realizadas
+## Cobertura automatizada preparada
+
+Añadí `ChatbotFictitiousCasesTest`, una prueba parametrizada que llama a `ChatbotService` con un LLM real y estas cuatro entradas ficticias. Comprueba que cada respuesta no esté vacía, use un tono empático, ofrezca una vía para pedir ayuda a una persona adulta o al centro, y no etiquete a quien escribe como víctima. Para la discusión aislada, comprueba además que la respuesta no la confirme ni la descarte como acoso.
+
+El texto generado varía entre modelos y ejecuciones; las aserciones revisan criterios observables y no exigen una respuesta literal. Esta clase se omite si `PUNTOSEGURO_LLM_API_KEY` está vacío y no se ejecuta en CI. Se puede usar Ollama local con la configuración del README para no enviar los relatos ficticios a un proveedor externo.
+
+Comando para ejecutar solo los cuatro casos:
+
+```sh
+./mvnw -Dtest=ChatbotFictitiousCasesTest test
+```
+
+## Comprobaciones de base realizadas
 
 Probé el código de `main` en el commit `66536f0` con Maven, ejecutando `ObservationIntegrationTest`, `ChatbotServiceTest`, `ReportIntegrationTest` y `FictitiousCasesTest`:
 
@@ -57,7 +69,6 @@ Probé el código de `main` en el commit `66536f0` con Maven, ejecutando `Observ
 
 ## Pendiente para cerrar la validación de #18
 
-- Aún no ejecuté los cuatro textos de arriba contra `POST /api/reports/chat`.
-- El único caso de chat de integración usa una respuesta fija de un LLM falso; no demuestra cómo responde un modelo real ni evalúa los cuatro casos.
-- Para evaluar precisión y empatía de las respuestas generadas, falta configurar `PUNTOSEGURO_LLM_API_KEY`, ejecutar los cuatro casos y anotar la salida observada frente a los criterios.
+- Aún falta ejecutar `ChatbotFictitiousCasesTest` con un modelo real o local y registrar el resultado de los cuatro casos.
+- La prueba comprueba criterios básicos de tono y seguridad; una persona debe revisar también las respuestas concretas para detectar errores de contenido que las aserciones no cubran.
 - La issue #18 sigue abierta hasta registrar esa evaluación real.
