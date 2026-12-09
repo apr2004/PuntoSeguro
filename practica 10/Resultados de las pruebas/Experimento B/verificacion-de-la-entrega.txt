@@ -1,0 +1,15 @@
+v25.9.0
+Comando desde Experimento B/codigo/frontend: node --test test/alertFilters.test.js
+✔ combina estado y urgencia sin incluir otros estados (1.982625ms)
+✔ sin resultados devuelve una lista vacia (0.062709ms)
+✔ por revisar prioriza riesgo y ordena por fecha en ambos grupos (0.059875ms)
+✔ opciones todos muestran todos los estados y urgencias por fecha (0.061917ms)
+✔ filtrar y ordenar no modifica los datos originales (0.071542ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.094125

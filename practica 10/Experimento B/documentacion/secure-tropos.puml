@@ -1,0 +1,74 @@
+@startuml
+actor Profesor
+actor Centro
+actor Estudiante
+actor TutorLegal
+actor Atacante
+
+usecase "Consultar alertas autorizadas" as ConsultarAlertas
+usecase "Gestionar estados de alertas" as GestionarAlertas
+usecase "Filtrar y priorizar alertas" as FiltrarAlertas
+usecase "Exigir autenticacion valida" as Autenticar
+usecase "Controlar acceso por rol" as AutorizarRol
+usecase "Aplicar ambito autorizado" as RestringirAmbito
+usecase "Centro consulta solo su ambito autorizado" as AmbitoCentro
+usecase "Profesor consulta alumnos afectados asignados" as AmbitoProfesor
+usecase "Sin vinculo fiable solo centro autorizado" as SinVinculo
+usecase "Informante no implica alumno afectado" as Testigo
+usecase "Estudiante y tutor legal sin acceso a bandeja" as SinAcceso
+usecase "Validar filtros" as ValidarFiltros
+usecase "Autorizar cambios de estado" as AutorizarEstados
+usecase "Priorizar alertas pendientes" as Priorizar
+usecase "Registrar lecturas y cambios" as Auditar
+usecase "Proteger registros de auditoria" as ProtegerAuditoria
+usecase "Proteger privacidad del alumnado" as ProtegerPrivacidad
+usecase "Amenaza acceso a alertas ajenas" as AccesoAjeno
+usecase "Amenaza suplantar identidad" as Suplantacion
+usecase "Amenaza cambiar estados sin permiso" as CambioNoAutorizado
+usecase "Amenaza manipular filtros" as FiltrosMaliciosos
+usecase "Amenaza ocultar o alterar acciones" as OcultarAcciones
+usecase "Amenaza retrasar alertas urgentes" as RetrasarUrgentes
+
+Profesor --> ConsultarAlertas : consulta
+Centro --> ConsultarAlertas : consulta
+Centro --> GestionarAlertas : gestion propuesta
+Profesor --> FiltrarAlertas : filtra propuesta
+Centro --> FiltrarAlertas : filtra propuesta
+Estudiante --> ProtegerPrivacidad : depende de
+TutorLegal --> ProtegerPrivacidad : depende de
+Estudiante --> SinAcceso : restriccion
+TutorLegal --> SinAcceso : restriccion
+ConsultarAlertas --> Autenticar : requiere
+ConsultarAlertas --> AutorizarRol : requiere
+ConsultarAlertas --> RestringirAmbito : requiere
+ConsultarAlertas --> SinAcceso : requiere
+RestringirAmbito --> AmbitoCentro : requiere
+RestringirAmbito --> AmbitoProfesor : requiere
+RestringirAmbito --> SinVinculo : requiere
+RestringirAmbito --> Testigo : requiere
+ConsultarAlertas --> Auditar : requiere
+GestionarAlertas --> Autenticar : requiere
+GestionarAlertas --> AutorizarRol : requiere
+GestionarAlertas --> RestringirAmbito : requiere
+GestionarAlertas --> AutorizarEstados : requiere
+GestionarAlertas --> Auditar : requiere
+FiltrarAlertas --> ValidarFiltros : requiere
+FiltrarAlertas --> Priorizar : requiere
+Auditar --> ProtegerAuditoria : requiere
+RestringirAmbito --> ProtegerPrivacidad : protege
+AutorizarRol --> ProtegerPrivacidad : protege
+Atacante --> AccesoAjeno : amenaza
+Atacante --> Suplantacion : amenaza
+Atacante --> CambioNoAutorizado : amenaza
+Atacante --> FiltrosMaliciosos : amenaza
+Atacante --> OcultarAcciones : amenaza
+Atacante --> RetrasarUrgentes : amenaza
+AccesoAjeno --> ProtegerPrivacidad : compromete
+AccesoAjeno --> RestringirAmbito : compromete
+Suplantacion --> Autenticar : compromete
+CambioNoAutorizado --> AutorizarEstados : compromete
+FiltrosMaliciosos --> ValidarFiltros : compromete
+OcultarAcciones --> Auditar : compromete
+OcultarAcciones --> ProtegerAuditoria : compromete
+RetrasarUrgentes --> Priorizar : compromete
+@enduml
