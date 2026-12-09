@@ -1,0 +1,39 @@
+@startuml
+package "Dominio: Gestión y Triaje de Alertas Escolares" {
+	+class FuncionalidadBandejaAlertas <<feature>> {
+		+ ESTADOS PENDIENTE, EN_REVISION, RESUELTA, DESCARTADA
+		+ URGENCIAS CRITICA, ALTA, MEDIA, BAJA
+		+listarAlertas(estado, urgencia, pagina)
+		+obtenerAlertasUrgentesPendientes()
+		+actualizarEstadoAlerta(alertaId, nuevoEstado)
+	}
+	+class "PatronRBAC_ScopeControl" <<securitypattern>> {
+		+ objetivo "Restringir consulta, filtrado y gestion de alertas al rol y ambito educativo autorizado"
+		+ ambito "Endpoints REST de bandeja de alertas y consultas de filtrado"
+		+ P1_AutenticacionObligatoria "Toda peticion requiere JWT valido y activo"
+		+ P2_ControlRolLectura "Solo los roles DOCENTE, ORIENTACION y COORDINACION acceden a la bandeja"
+		+ P3_AislamientoAmbito "El filtro de centro/grupo se impone desde el contexto del usuario autenticado, nunca desde parametros manipulables"
+		+ P4_ValidacionEnumFiltros "Los filtros estado y urgencia se validan contra listas blancas de valores enumerados"
+		+ P5_ControlRolEscritura "Solo los roles ORIENTACION y COORDINACION pueden cerrar o descartar alertas criticas"
+		+ P6_OrdenacionAtencionPrioritaria "Las alertas PENDIENTE se ordenan por severidad en orden CRITICA, ALTA, MEDIA, BAJA y fecha"
+	}
+	+class PatronAuditLogging <<securitypattern>> {
+		+ objetivo "Garantizar trazabilidad de consulta y triaje sobre alertas sensibles de menores"
+		+ ambito "Lectura de alertas CRITICA/ALTA y transiciones de estado"
+		+ P7_RegistroAuditoriaInmutable "Registrar actorId, rol, alertaId, accion, timestamp sin volcar datos identificativos del menor"
+	}
+	+class SuitePruebasSeguridad <<verificationtests>> {
+		+ T1_FiltradoValidoPorAmbito "Docente filtra PENDIENTE + ALTA; resultado esperado - solo devuelve alertas de su grupo"
+		+ T2_IntentoAccesoOtroAmbito_IDOR "Docente envia grupoId/centroId ajeno; resultado esperado - 403 Forbidden o filtro ignorado"
+		+ T3_RolNoAutorizado "Alumno o Familia consulta /api/alertas; resultado esperado - 403 Forbidden"
+		+ T4_InyeccionEnFiltros "Parametro estado o urgencia malformado/SQLi; resultado esperado - 400 Bad Request"
+		+ T5_EscaladoPrivilegiosEstado "Docente sin permiso intenta marcar alerta CRITICA como RESUELTA; resultado esperado - 403 Forbidden"
+		+ T6_TrazabilidadAuditoria "Orientador revisa alerta CRITICA; resultado esperado - genera registro en AuditLog sin PII"
+		+ T7_PriorizacionUrgencia "Consulta sin orden explicito; resultado esperado - devuelve CRITICA/ALTA antes que MEDIA/BAJA"
+	}
+}
+FuncionalidadBandejaAlertas ..> PatronRBAC_ScopeControl : aplica
+FuncionalidadBandejaAlertas ..> PatronAuditLogging : aplica
+PatronRBAC_ScopeControl ..> SuitePruebasSeguridad : verificado por T1 a T5 y T7
+PatronAuditLogging ..> SuitePruebasSeguridad : verificado por T6
+@enduml

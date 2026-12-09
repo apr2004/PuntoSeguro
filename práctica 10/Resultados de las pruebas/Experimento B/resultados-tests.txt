@@ -1,0 +1,13 @@
+✔ combina estado y urgencia sin incluir otros estados (2.140334ms)
+✔ sin resultados devuelve una lista vacia (0.078625ms)
+✔ por revisar prioriza riesgo y ordena por fecha en ambos grupos (0.069ms)
+✔ opciones todos muestran todos los estados y urgencias por fecha (0.061916ms)
+✔ filtrar y ordenar no modifica los datos originales (0.063125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.948666
