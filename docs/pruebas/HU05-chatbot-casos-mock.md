@@ -69,6 +69,9 @@ Probé el código de `main` en el commit `66536f0` con Maven, ejecutando `Observ
 
 ## Pendiente para cerrar la validación de #18
 
-- Aún falta ejecutar `ChatbotFictitiousCasesTest` con un modelo real o local y registrar el resultado de los cuatro casos.
-- La prueba comprueba criterios básicos de tono y seguridad; una persona debe revisar también las respuestas concretas para detectar errores de contenido que las aserciones no cubran.
+- Ejecuté `ChatbotFictitiousCasesTest` con Ollama local y `qwen3:1.7b` el 12/12/2026. Resultado: 4 casos ejecutados, 2 pasaron y 2 fallaron; sin errores de conexión.
+- Falló el caso del testigo: aunque indica que habla de una compañera, la respuesta dice «lo que te ha pasado» y «no dejes que te sientas solo», atribuyéndole la situación al informante.
+- Falló la observación ambigua: no dice que falte información y habla de que «el acoso puede ser difícil de ver», sin dejar claro que una discusión aislada no permite determinarlo.
+- Reforcé el prompt para evitar ambas conductas. La ejecución posterior demuestra que `qwen3:1.7b` todavía no sigue esas instrucciones de forma consistente. El test conserva los fallos para impedir que se dé por validado ese comportamiento.
+- Las respuestas de los cuatro casos se imprimen durante la ejecución para facilitar su revisión manual. El resultado depende del modelo y puede variar; una persona debe revisar las respuestas y repetir la evaluación con el modelo/proveedor objetivo antes de dar #18 por terminada.
 - La issue #18 sigue abierta hasta registrar esa evaluación real.
