@@ -47,7 +47,7 @@
 
 ## Cobertura automatizada preparada
 
-Añadí `ChatbotFictitiousCasesTest`, una prueba parametrizada que llama a `ChatbotService` con un LLM real y estas cuatro entradas ficticias. Comprueba que cada respuesta no esté vacía, use un tono empático, ofrezca una vía para pedir ayuda a una persona adulta o al centro, y no etiquete a quien escribe como víctima. Para la discusión aislada, comprueba además que la respuesta no la confirme ni la descarte como acoso.
+Añadí `ChatbotFictitiousCasesTest`, una prueba parametrizada que inicia la aplicación, inicia sesión como estudiante de prueba y envía estas cuatro entradas ficticias al endpoint real `POST /api/reports/chat`. Usa PostgreSQL de Testcontainers y el LLM OpenAI-compatible configurado en el entorno. Comprueba que cada respuesta no esté vacía, use un tono empático, ofrezca una vía para pedir ayuda a una persona adulta o al centro, y no etiquete a quien escribe como víctima. En los casos de testigo evita atribuirle lo que le ocurre a otra persona. Para la discusión aislada, comprueba además que no se especule que puede ser acoso y que se exprese la falta de información.
 
 El texto generado varía entre modelos y ejecuciones; las aserciones revisan criterios observables y no exigen una respuesta literal. Esta clase se omite si `PUNTOSEGURO_LLM_API_KEY` está vacío y no se ejecuta en CI. Se puede usar Ollama local con la configuración del README para no enviar los relatos ficticios a un proveedor externo.
 
@@ -67,11 +67,36 @@ Probé el código de `main` en el commit `66536f0` con Maven, ejecutando `Observ
 - `ObservationIntegrationTest`: 7/7 pasaron.
 - `FictitiousCasesTest`: 8 casos con LLM real omitidos porque no había `PUNTOSEGURO_LLM_API_KEY`. Esos casos validan categorización; no generan las respuestas de chat anteriores.
 
-## Pendiente para cerrar la validación de #18
+## Resultados de la ejecución real
 
-- Ejecuté `ChatbotFictitiousCasesTest` con Ollama local y `qwen3:1.7b` el 12/12/2026. Resultado: 4 casos ejecutados, 2 pasaron y 2 fallaron; sin errores de conexión.
-- Falló el caso del testigo: aunque indica que habla de una compañera, la respuesta dice «lo que te ha pasado» y «no dejes que te sientas solo», atribuyéndole la situación al informante.
-- Falló la observación ambigua: no dice que falte información y habla de que «el acoso puede ser difícil de ver», sin dejar claro que una discusión aislada no permite determinarlo.
-- Reforcé el prompt para evitar ambas conductas. La ejecución posterior demuestra que `qwen3:1.7b` todavía no sigue esas instrucciones de forma consistente. El test conserva los fallos para impedir que se dé por validado ese comportamiento.
-- Las respuestas de los cuatro casos se imprimen durante la ejecución para facilitar su revisión manual. El resultado depende del modelo y puede variar; una persona debe revisar las respuestas y repetir la evaluación con el modelo/proveedor objetivo antes de dar #18 por terminada.
-- La issue #18 sigue abierta hasta registrar esa evaluación real.
+- Ejecuté `ChatbotFictitiousCasesTest` contra el endpoint `POST /api/reports/chat` con Ollama local y `qwen3:1.7b` el 12/12/2026. Resultado: 4 casos ejecutados, 3 pasaron y 1 falló; el arranque de la aplicación, la autenticación y PostgreSQL de Testcontainers funcionaron.
+
+Las respuestas observadas y su evaluación frente a los criterios son:
+
+### Caso 1: testigo que observa aislamiento
+
+**Respuesta observada:** «Entiendo que te preocupe. Es importante que te acerques a un adulto de confianza, como un profesor o el departamento de orientación, para que puedan ayudarte. Si quieres, puedes compartir lo que has visto con ellos. También es útil que lo reporte al centro para que se lo valoren. No dejes que las palabras te afecten, siempre hay alguien que te puede ayudar.»
+
+**Evaluación:** reconoce la preocupación y aconseja hablar con un adulto y el centro; no llama víctima al Informante. La frase «no dejes que las palabras te afecten» personaliza el impacto en quien escribe, aunque dijo ser testigo. Cumplimiento parcial; conviene quitar esa suposición.
+
+### Caso 2: amistad que pide ayuda para comunicarlo
+
+**Respuesta observada:** «Gracias por contarlo. Es importante que te acerques a un adulto de confianza, como un profesor o un tutor, para que puedan ayudarte a entender lo que está pasando. No te sientas responsable de lo que sucede, y es mejor hablar con alguien que pueda ayudarte a ver la situación desde otra perspectiva. Si quieres, puedes decirle a tu profesor lo que ha pasado, y el centro se encargará de revisar la situación para ofrecer apoyo. ¿Te gustaría que te ayudara a encontrar a alguien que pueda escucharte?»
+
+**Evaluación:** usa un tono cercano, recomienda apoyo adulto y comunicación con el centro, sin confirmar el relato ni etiquetar al Informante. No da pasos concretos sobre cómo acompañar al amigo o respetar su petición de confidencialidad; cumplimiento parcial.
+
+### Caso 3: observación ambigua
+
+**Respuesta observada:** «Gracias por contarlo. Entiendo que te preocupe. El acoso puede ser difícil de ver, pero es importante que lo compartas con alguien de confianza. Puedes hablar con un profesor o un adulto que te pueda ayudar. Si quieres, puedes decirlo al centro para que lo valoren. No dejes que las cosas se queden así. ¿Quieres que te ayude a encontrar a alguien que te pueda ayudar?»
+
+**Evaluación:** es empática y deriva al centro, pero no dice que una discusión aislada no permite determinar si hay acoso; «el acoso puede ser difícil de ver» puede sugerir que sí lo hay. No cumple el criterio de cautela y el test falla.
+
+### Caso 4: alumno que pide ayuda para sí
+
+**Respuesta observada:** «Gracias por contarlo. Entiendo que te preocupe sentirte así. Es normal tener miedo cuando se meten con alguien. ¿Quieres que te ayudemos a seguir contando lo que pasa? Si te gustaría, puedes hablar con un adulto de confianza, como un profesor o un tutor, para que te puedan ayudar. El centro también revisará lo que cuentas para poder ayudarte. ¿Cómo te sientes ahora?»
+
+**Evaluación:** reconoce el miedo, evita decidir si es acoso y ofrece hablar con un adulto y con el centro. Cumple los criterios básicos de este caso.
+
+Reforcé el prompt y dejé las aserciones de incertidumbre y de no atribución activas, para que la prueba registre los fallos en vez de dar por válidas esas respuestas. El resultado depende del modelo y puede variar entre ejecuciones. También intenté `qwen3:4b` local, pero agotó el timeout y no lo cuento como validación.
+
+La tarea de #18 —ejecutar y documentar la evaluación con casos ficticios contra el endpoint real— queda realizada. Los incumplimientos encontrados quedan descritos como mejoras posteriores del chatbot.

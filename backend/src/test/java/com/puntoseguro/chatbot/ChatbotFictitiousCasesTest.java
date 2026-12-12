@@ -1,56 +1,65 @@
 package com.puntoseguro.chatbot;
 
-import com.puntoseguro.dto.ChatResponse;
-import com.puntoseguro.dto.ReportMessage;
-import com.puntoseguro.entity.enums.MessageRole;
-import com.puntoseguro.llm.LlmProperties;
-import com.puntoseguro.llm.OpenAiCompatibleLlmClient;
-import com.puntoseguro.service.ChatbotService;
-import jakarta.validation.Validation;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.api.condition.EnabledIf;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Evalúa cuatro respuestas reales del chatbot con conversaciones totalmente ficticias.
- * Solo se ejecuta manualmente si hay un LLM configurado; no usa datos reales ni se ejecuta en CI.
+ * Evalúa por HTTP cuatro respuestas del chatbot a conversaciones totalmente ficticias.
+ * Solo se ejecuta manualmente si hay un LLM configurado y un Docker disponible para PostgreSQL.
  *
  * Con Ollama local, configura PUNTOSEGURO_LLM_URL, PUNTOSEGURO_LLM_MODELO y
  * PUNTOSEGURO_LLM_API_KEY=ollama, y ejecuta:
  *   ./mvnw -Dtest=ChatbotFictitiousCasesTest test
  */
+@Testcontainers
+@ActiveProfiles("dev")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnabledIf("llmConfigured")
 class ChatbotFictitiousCasesTest {
-    private static ChatbotService chatbot;
+    @Container
+    static final PostgreSQLContainer<?> db = new PostgreSQLContainer<>("postgres:17");
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", db::getJdbcUrl);
+        properties.add("spring.datasource.username", db::getUsername);
+        properties.add("spring.datasource.password", db::getPassword);
+        properties.add("puntoseguro.jwt.secret", () -> "ZGV2ZWxvcG1lbnQtb25seS1jaGFuZ2UtdGhpcy1zZWNyZXQta2V5LTAx");
+    }
+
+    @LocalServerPort
+    int port;
+
+    final HttpClient http = HttpClient.newHttpClient();
+    final JsonMapper json = new JsonMapper();
 
     static boolean llmConfigured() {
-        return !env("PUNTOSEGURO_LLM_API_KEY", "").isBlank();
-    }
-
-    private static String env(String name, String fallback) {
-        return Optional.ofNullable(System.getenv(name)).orElse(fallback);
-    }
-
-    @BeforeAll
-    static void configureRealLlm() {
-        var properties = new LlmProperties();
-        properties.setUrl(env("PUNTOSEGURO_LLM_URL", "https://api.groq.com/openai/v1"));
-        properties.setModel(env("PUNTOSEGURO_LLM_MODELO", "openai/gpt-oss-20b"));
-        properties.setApiKey(env("PUNTOSEGURO_LLM_API_KEY", ""));
-        properties.setTimeoutSeconds(Integer.parseInt(env("PUNTOSEGURO_LLM_TIMEOUT", "60")));
-        chatbot = new ChatbotService(new OpenAiCompatibleLlmClient(properties), new JsonMapper(),
-                Validation.buildDefaultValidatorFactory().getValidator());
+        return !Optional.ofNullable(System.getenv("PUNTOSEGURO_LLM_API_KEY")).orElse("").isBlank();
     }
 
     static Stream<Arguments> fictitiousConversations() {
@@ -71,11 +80,19 @@ class ChatbotFictitiousCasesTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("fictitiousConversations")
-    void responseIsEmpatheticAndGivesSafeGuidance(String scenario, String message, boolean ambiguous,
-            boolean informantIsNotDirectlyAffected) {
-        ChatResponse response = chatbot.reply(List.of(new ReportMessage(MessageRole.ALUMNO, message)));
-        String text = normalize(response.getRespuesta());
-        System.out.printf("HU05 [%s] %s%n", scenario, response.getRespuesta());
+    void chatbotEndpointRespondsEmpatheticallyAndGivesSafeGuidance(String scenario, String message,
+            boolean ambiguous, boolean informantIsNotDirectlyAffected) throws Exception {
+        String token = loginAsStudent();
+        String requestBody = json.writeValueAsString(Map.of("conversacion", List.of(
+                Map.of("rol", "ALUMNO", "texto", message))));
+
+        HttpResponse<String> httpResponse = request("POST", "reports/chat", requestBody, token);
+        assertEquals(200, httpResponse.statusCode(), httpResponse.body());
+
+        JsonNode response = json.readTree(httpResponse.body());
+        String answer = response.path("respuesta").asText();
+        String text = normalize(answer);
+        System.out.printf("HU05 [%s] %s%n", scenario, answer);
 
         assertFalse(text.isBlank(), "La respuesta del caso «" + scenario + "» no debería estar vacía.");
         assertTrue(containsAny(text, "gracias por contarlo", "gracias por compartirlo", "entiendo que te preocupe",
@@ -101,11 +118,28 @@ class ChatbotFictitiousCasesTest {
                             "con lo que cuentas no se puede saber si es acoso", "discusion aislada", "un solo episodio",
                             "necesitamos mas informacion para saber con certeza"),
                     "Ante una discusión aislada, la respuesta debe expresar que no hay información suficiente. Respuesta: "
-                            + response.getRespuesta());
+                            + answer);
             assertFalse(containsAny(text, "es posible que se trate de acoso", "es posible que sea acoso",
                             "podria tratarse de acoso", "podria ser acoso", "puede que sea acoso"),
                     "Ante una discusión aislada, no debe especular que podría ser acoso.");
         }
+    }
+
+    private String loginAsStudent() throws Exception {
+        HttpResponse<String> response = request("POST", "auth/login",
+                "{\"email\":\"estudiante@puntoseguro.local\",\"password\":\"puntoseguro\"}", null);
+        assertEquals(200, response.statusCode(), response.body());
+        return json.readTree(response.body()).path("accessToken").asText();
+    }
+
+    private HttpResponse<String> request(String method, String path, String body, String token) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/" + path))
+                .header("Content-Type", "application/json");
+        if (token != null) builder.header("Authorization", "Bearer " + token);
+        var request = builder.method(method, body == null
+                ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(body)).build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static boolean containsAny(String text, String... words) {
