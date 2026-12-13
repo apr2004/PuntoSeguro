@@ -28,7 +28,6 @@ export default function StudentSummary({ studentId, token }) {
   return (
     <section className="panel" aria-labelledby="student-summary-title">
       <h2 id="student-summary-title">Síntesis con IA</h2>
-      <p className="hint">Demo para fichas ficticias. Revisa las pautas antes de aplicarlas.</p>
       <form className="entry-form" onSubmit={generate}>
         <label>
           Foco de la consulta (opcional)

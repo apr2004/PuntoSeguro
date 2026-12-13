@@ -9,5 +9,4 @@ public class LlmProperties {
     /** Opcional: sin clave el backend arranca y la Categorización responde 503. Ollama la ignora, pero hay que darle un valor (p. ej. "ollama"). */
     private String apiKey;
     @Min(1) private int timeoutSeconds;
-    private boolean studentSummaryDemoEnabled;
 }

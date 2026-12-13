@@ -24,7 +24,7 @@ public class StudentSummaryController {
     private final StudentSummaryService summaries;
 
     @Operation(summary = "Generar una síntesis orientativa del alumno",
-            description = "Demo con datos ficticios. El centro o el docente asignado puede indicar un foco de hasta 500 caracteres.")
+            description = "El centro o el docente asignado puede indicar un foco de hasta 500 caracteres.")
     @ApiResponse(responseCode = "200", description = "Síntesis y referencias a los datos aportados")
     @ApiResponse(responseCode = "400", description = "Petición no válida (VALIDATION_ERROR, campo focoConsulta)")
     @ApiResponse(responseCode = "401", description = "Autenticación necesaria (UNAUTHENTICATED)")

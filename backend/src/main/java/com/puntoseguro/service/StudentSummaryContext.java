@@ -47,7 +47,7 @@ public class StudentSummaryContext {
 
         observations.findTop5ByStudentIdAndFechaCreacionGreaterThanEqualAndFechaCreacionLessThanOrderByFechaCreacionDescIdDesc(
                 sid, previousStart.atStartOfDay(), today.plusDays(1).atStartOfDay())
-                .forEach(observation -> facts.put(nextReference(facts), Map.of("observacionFicticia", observation.getTexto())));
+                .forEach(observation -> facts.put(nextReference(facts), Map.of("observacion", observation.getTexto())));
         return facts;
     }
 

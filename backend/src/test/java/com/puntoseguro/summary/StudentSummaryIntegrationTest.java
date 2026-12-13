@@ -50,7 +50,6 @@ class StudentSummaryIntegrationTest {
         registry.add("spring.datasource.username", db::getUsername);
         registry.add("spring.datasource.password", db::getPassword);
         registry.add("puntoseguro.jwt.secret", () -> "ZGV2ZWxvcG1lbnQtb25seS1jaGFuZ2UtdGhpcy1zZWNyZXQta2V5LTAx");
-        registry.add("puntoseguro.llm.student-summary-demo-enabled", () -> true);
     }
 
     @LocalServerPort int port;
@@ -123,7 +122,7 @@ class StudentSummaryIntegrationTest {
         assertEquals(2, facts.get("D2").size());
         assertEquals(9, facts.get("D3").get("mediaReciente").asInt());
         assertEquals(4, facts.get("D3").get("mediaAnterior").asInt());
-        assertEquals("Observación ficticia 6", facts.get("D4").get("observacionFicticia").asText());
+        assertEquals("Observación ficticia 6", facts.get("D4").get("observacion").asText());
         for (String excluded : List.of("NombreFicticioReservado", teacherId, "Comentario privado",
                 "Evaluación privada", "Observación ficticia 1")) {
             assertFalse(message.getValue().contains(excluded));

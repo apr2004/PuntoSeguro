@@ -3,7 +3,6 @@ package com.puntoseguro.service;
 import com.puntoseguro.dto.StudentSummaryResponse;
 import com.puntoseguro.exception.StudentSummaryUnavailableException;
 import com.puntoseguro.llm.LlmClient;
-import com.puntoseguro.llm.LlmProperties;
 import com.puntoseguro.security.PuntoSeguroPrincipal;
 import jakarta.validation.Validator;
 import java.time.LocalDate;
@@ -37,15 +36,11 @@ public class StudentSummaryService {
     private final StudentAccessService access;
     private final StudentSummaryContext context;
     private final LlmClient llm;
-    private final LlmProperties properties;
     private final JsonMapper json;
     private final Validator validator;
 
     public StudentSummaryResponse generate(Integer sid, PuntoSeguroPrincipal principal, String focus) {
         access.write(principal, sid);
-        if (!properties.isStudentSummaryDemoEnabled()) {
-            throw new StudentSummaryUnavailableException();
-        }
 
         var facts = context.load(sid, LocalDate.now(ZoneId.of("Europe/Madrid")));
         String message = json.writeValueAsString(Map.of("datos", facts, "focoConsulta", focus == null ? "" : focus.strip()));
