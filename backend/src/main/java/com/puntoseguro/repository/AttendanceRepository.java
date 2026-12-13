@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, Integer> {
     List<Attendance> findByStudentIdOrderByIdDesc(Integer studentId);
+    List<Attendance> findByStudentIdAndDiaBetween(Integer studentId, LocalDate start, LocalDate end);
     Optional<Attendance> findByIdAndStudentId(Integer id, Integer studentId);
 
     @Query("""

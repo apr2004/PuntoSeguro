@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface GradeRepository extends JpaRepository<Grade, Integer> {
     List<Grade> findByStudentIdOrderByIdDesc(Integer studentId);
+    List<Grade> findByStudentIdAndFechaBetween(Integer studentId, LocalDate start, LocalDate end);
     Optional<Grade> findByIdAndStudentId(Integer id, Integer studentId);
 
     interface GradeAverage extends StudentSignalCount {
