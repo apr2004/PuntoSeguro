@@ -34,6 +34,15 @@ Alfonso Ramos Rojas, como Product Owner, ordena el Product Backlog y aclara las 
 
 El trabajo que se asignará para el Sprint Backlog se elegirá teniendo en cuenta el coste de realizar las tareas (pues disponemos de personas y tiempo muy limitados) y del interés que podrían tener los StakeHolders
 
+### Definition of Done
+
+Una historia se considerará terminada cuando cumpla todos los siguientes criterios:
+
+- Cumple todos los criterios de aceptación acordados para la historia.
+- Está implementada e integrada con el resto del sistema, y la aplicación compila y se ejecuta en el entorno de prueba.
+- Se han realizado las pruebas necesarias, incluyendo pruebas automatizadas de la lógica y de los permisos cuando corresponda, y todas pasan.
+- Otra persona del equipo ha revisado los cambios antes de su integración. Los cambios relacionados con permisos, datos sensibles o anonimización cuentan siempre con una segunda revisión.
+
 # 
 
 # 
