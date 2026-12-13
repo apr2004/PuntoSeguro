@@ -13,4 +13,5 @@ public class ObservationHistoryResponse {
     private AuthorResponse autor;
     private LocalDateTime fechaEdicion;
     private boolean importado;
+    private boolean indicioAbandono;
 }

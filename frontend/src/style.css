@@ -5,3 +5,21 @@
 textarea{display:block;margin-top:8px;width:100%;border:1px solid #d9e5db;border-radius:8px;background:#fbfcfa;padding:13px 14px;font:inherit;font-size:14px;color:#183d37;resize:vertical}textarea:focus{outline:2px solid #9ac8b5;outline-offset:1px}.disclaimer{color:#6d5a22;background:#fbf5e3;margin:0 0 16px}.observation-text{white-space:pre-wrap;overflow-wrap:anywhere;color:#244b3f!important;font-size:14px!important}.entry-form textarea+.hint,.entry-form .message{margin-top:-10px}
 .observation .record-actions button{color:#347764}
 .observation-history .imported-version{margin-left:8px;background:#fbf5e3;color:#6d5a22;border-radius:20px;padding:2px 7px;font-size:11px;font-weight:700}
+
+.follow-up-check {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+}
+.follow-up-check input {
+  width: auto;
+  margin: .15rem 0 0;
+  accent-color: #347764;
+}
+.follow-up-panel textarea {
+  width: 100%;
+  resize: vertical;
+}
+.alerts-page > .panel + .panel {
+  margin-top: 1rem;
+}
