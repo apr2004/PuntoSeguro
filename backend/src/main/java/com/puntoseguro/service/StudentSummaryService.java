@@ -32,11 +32,7 @@ public class StudentSummaryService {
                     .setCoercion(CoercionInputShape.Boolean, CoercionAction.Fail))
             .build().readerFor(StudentSummaryResponse.class);
     private static final Map<String, Object> TEXT = Map.of("type", "string");
-    private static final Map<String, Object> SCHEMA = objectSchema(Map.of(
-            "resumenContextual", TEXT,
-            "senalesDetectadas", arraySchema(objectSchema(Map.of("descripcion", TEXT, "referencias", arraySchema(TEXT)))),
-            "pautasOrientativas", arraySchema(TEXT),
-            "limitacionDatos", TEXT));
+
 
     private final StudentAccessService access;
     private final StudentSummaryContext context;
@@ -53,21 +49,25 @@ public class StudentSummaryService {
 
         var facts = context.load(sid, LocalDate.now(ZoneId.of("Europe/Madrid")));
         String message = json.writeValueAsString(Map.of("datos", facts, "focoConsulta", focus == null ? "" : focus.strip()));
+        var schema = responseSchema(List.copyOf(facts.keySet()));
         for (int attempt = 0; attempt < 2; attempt++) {
-            var result = requestSummary(message);
+            var result = requestSummary(message, schema);
             if (result != null && validator.validate(result).isEmpty()
                     && result.getSenalesDetectadas().stream().flatMap(signal -> signal.getReferencias().stream())
                             .allMatch(facts::containsKey)) {
+                if (facts.isEmpty()) {
+                    result.setLimitacionDatos("No hay registros recientes de asistencia, calificaciones ni observaciones para elaborar una síntesis.");
+                }
                 return result;
             }
         }
         throw new StudentSummaryUnavailableException();
     }
 
-    private StudentSummaryResponse requestSummary(String message) {
+    private StudentSummaryResponse requestSummary(String message, Map<String, Object> schema) {
         String output;
         try {
-            output = llm.generate(SYSTEM_PROMPT, message, SCHEMA);
+            output = llm.generate(SYSTEM_PROMPT, message, schema);
         } catch (RuntimeException exception) {
             // El proveedor puede incluir datos de la petición en el error.
             throw new StudentSummaryUnavailableException();
@@ -81,6 +81,16 @@ public class StudentSummaryService {
         } catch (JacksonException exception) {
             return null;
         }
+    }
+
+    private static Map<String, Object> responseSchema(List<String> knownReferences) {
+        var reference = knownReferences.isEmpty() ? TEXT : Map.<String, Object>of("type", "string", "enum", knownReferences);
+        var signal = objectSchema(Map.of("descripcion", TEXT, "referencias", arraySchema(reference)));
+        return objectSchema(Map.of(
+                "resumenContextual", TEXT,
+                "senalesDetectadas", arraySchema(signal),
+                "pautasOrientativas", arraySchema(TEXT),
+                "limitacionDatos", TEXT));
     }
 
     private static Map<String, Object> objectSchema(Map<String, Object> properties) {

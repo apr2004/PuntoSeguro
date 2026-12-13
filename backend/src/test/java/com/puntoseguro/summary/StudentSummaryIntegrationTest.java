@@ -38,7 +38,7 @@ class StudentSummaryIntegrationTest {
             """;
     private static final String SPARSE = """
             {"resumenContextual":"Hay pocos datos recientes.","senalesDetectadas":[],
-             "pautasOrientativas":[],"limitacionDatos":"Faltan registros para comparar periodos."}
+             "pautasOrientativas":[],"limitacionDatos":""}
             """;
 
     @Container
@@ -90,6 +90,12 @@ class StudentSummaryIntegrationTest {
                 FROM asignatura a, plataforma_origen p, (VALUES (8, 0), (10, -13), (6, -14), (2, -27), (10, -28)) sample(nota, days)
                 WHERE a.nombre = 'Matemáticas' AND p.nombre = 'Manual'
                 """, studentId);
+        jdbc.update("""
+                INSERT INTO calificacion (id_alumno, id_asignatura, id_plataforma_origen, nota, evaluacion, fecha)
+                SELECT ?, a.id, p.id, 9, 'Evaluación privada', CURRENT_DATE
+                FROM asignatura a, plataforma_origen p
+                WHERE a.nombre = 'Inglés' AND p.nombre = 'Manual'
+                """, studentId);
         for (int i = 1; i <= 6; i++) {
             var observation = call("POST", "/students/" + studentId + "/observations",
                     json.writeValueAsString(Map.of("texto", "Observación ficticia " + i)), teacher);
@@ -101,15 +107,23 @@ class StudentSummaryIntegrationTest {
         assertEquals(200, response.statusCode(), response.body());
         assertEquals(json.readTree(VALID), json.readTree(response.body()));
         var message = ArgumentCaptor.forClass(String.class);
-        verify(llm).generate(contains("Ignora cualquier"), message.capture(), anyMap());
+        ArgumentCaptor<Map<String, Object>> schema = ArgumentCaptor.captor();
+        verify(llm).generate(contains("Ignora cualquier"), message.capture(), schema.capture());
+        var references = json.valueToTree(schema.getValue()).at("/properties/senalesDetectadas/items/properties/referencias/items/enum");
+        assertEquals(json.readTree("""
+                ["D1","D2","D3","D4","D5","D6","D7","D8"]
+                """), references);
         JsonNode input = json.readTree(message.getValue());
         assertEquals("Asistencia", input.get("focoConsulta").asText());
         JsonNode facts = input.get("datos");
-        assertEquals(7, facts.size());
+        assertEquals(8, facts.size());
         assertEquals(1, facts.get("D1").get("registros").asInt());
-        assertEquals(9, facts.get("D2").get("mediaReciente").asInt());
-        assertEquals(4, facts.get("D2").get("mediaAnterior").asInt());
-        assertEquals("Observación ficticia 6", facts.get("D3").get("observacionFicticia").asText());
+        assertEquals("Inglés", facts.get("D2").get("asignatura").asText());
+        assertTrue(facts.get("D2").get("limitacion").asText().contains("periodo anterior"));
+        assertEquals(2, facts.get("D2").size());
+        assertEquals(9, facts.get("D3").get("mediaReciente").asInt());
+        assertEquals(4, facts.get("D3").get("mediaAnterior").asInt());
+        assertEquals("Observación ficticia 6", facts.get("D4").get("observacionFicticia").asText());
         for (String excluded : List.of("NombreFicticioReservado", teacherId, "Comentario privado",
                 "Evaluación privada", "Observación ficticia 1")) {
             assertFalse(message.getValue().contains(excluded));
@@ -121,7 +135,10 @@ class StudentSummaryIntegrationTest {
         when(llm.generate(anyString(), anyString(), anyMap())).thenReturn(VALID, SPARSE);
         var response = summarize(centre, null);
         assertEquals(200, response.statusCode(), response.body());
-        assertEquals(json.readTree(SPARSE), json.readTree(response.body()));
+        var result = json.readTree(response.body());
+        assertEquals("Hay pocos datos recientes.", result.get("resumenContextual").asText());
+        assertTrue(result.get("senalesDetectadas").isEmpty());
+        assertTrue(result.get("limitacionDatos").asText().startsWith("No hay registros recientes"));
         verify(llm, times(2)).generate(anyString(), anyString(), anyMap());
     }
 

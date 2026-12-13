@@ -57,9 +57,13 @@ public class StudentSummaryContext {
         var previous = periods.get(false);
         var comparison = new LinkedHashMap<String, Object>();
         comparison.put("asignatura", subject);
-        comparison.put("notasPeriodoReciente", recent.size());
-        comparison.put("notasPeriodoAnterior", previous.size());
-        if (!recent.isEmpty() && !previous.isEmpty()) {
+        if (recent.isEmpty() || previous.isEmpty()) {
+            comparison.put("limitacion", recent.isEmpty()
+                    ? "Faltan calificaciones del periodo reciente para comparar."
+                    : "Faltan calificaciones del periodo anterior para comparar.");
+        } else {
+            comparison.put("cantidadCalificacionesRecientes", recent.size());
+            comparison.put("cantidadCalificacionesAnteriores", previous.size());
             comparison.put("mediaReciente", average(recent));
             comparison.put("mediaAnterior", average(previous));
         }
