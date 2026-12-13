@@ -9,7 +9,6 @@ Se proponen 4 indicadores que cubren progreso, planificación, flujo de trabajo 
 | I2 | Desviación de fechas | Planificación | Interna y externa | Paula Fernández Jiménez<br>María Muñoz Martín |
 | I3 | Tareas bloqueadas o sin avance | Flujo de trabajo | Interna | Alfonso Ramos Rojas<br>Marina Fernández Serrano |
 | I4 | % de pruebas superadas | Calidad | Interna y externa | Andrea Pérez Rodríguez |
-| I5 | Tareas pendientes por persona | Equipo | Interna | Daniel Robles Cantos |
 
 ## 1.1 % de HUs completadas
 
@@ -29,7 +28,7 @@ Se proponen 4 indicadores que cubren progreso, planificación, flujo de trabajo 
 | Campo | Contenido |
 | ---| --- |
 | Nombre y propósito | Desviación de fechas. Permite medir el cumplimiento de los plazos previstos para las tareas del proyecto, detectar retrasos y tomar medidas correctivas antes de que afecten a la planificación. |
-| Definición y cálculo | Desviación media = Σmax(0,fecha real de cierre - fecha prevista)/número de tareas cerradas con fecha prevista.<br>(Se establece el valor a 0 en el caso de que la tarea finalice antes, y así, no se compense con el retraso de otras tareas)<br>Unidad = días naturales.<br>Los valores positivos indican retrasos, los negativos adelantos y el valor cero cumplimiento del plazo. |
+| Definición y cálculo | Desviación media = Σmax(0, fecha real de cierre - fecha prevista) / número de tareas cerradas con fecha prevista.<br>Si una tarea termina antes, su contribución es 0 para que un adelanto no compense el retraso de otra tarea.<br>Unidad = días naturales. El indicador solo puede tomar valores iguales o superiores a 0: 0 significa que no hay retraso medio y un valor positivo representa retraso. |
 | Datos necesarios | Fecha de vencimiento prevista, fecha real de cierre, estado y responsable de cada tarea. |
 | Frecuencia | Semanal, cada viernes. Evaluar los retrasos acumulados y revisar la planificación de la siguiente semana. |
 | Responsable | Paula Fernández Jiménez - revisión de tareas<br>María Muñoz Martín - negociación del cliente |
@@ -43,7 +42,7 @@ Se proponen 4 indicadores que cubren progreso, planificación, flujo de trabajo 
 | ---| --- |
 | Nombre y propósito | Número de tareas bloqueadas o sin cambios durante varios días. Sirve para detectar cuellos de botella y actuar antes de que afecten al cumplimiento del sprint. |
 | Definición y cálculo | Número de tareas abiertas que están bloqueadas, tienen una dependencia pendiente o no han cambiado de estado durante más de 5 días naturales. Cada tarea se cuenta una sola vez. Unidad: número de tareas. |
-| Datos necesarios | Estado actual de la tarea, fecha de la última actualización, fecha del último cambio de estado, dependencias y persona responsable. Requiere crear el estado “bloqueada” en ClickUp. |
+| Datos necesarios | Estado actual de la tarea, fecha de la última actualización, fecha del último cambio de estado, dependencias y persona responsable. No requiere crear un estado nuevo: una tarea se considera bloqueada si tiene una dependencia pendiente o si la persona responsable comunica el impedimento en el comentario o registro de ClickUp. |
 | Frecuencia | Semanal, cada lunes. |
 | Responsable | Alfonso Ramos Rojas recopila y calcula el indicador. Marina Fernández Serrano analiza los resultados y propone acciones correctivas. |
 | Criterio de interpretación | Verde: 0 a 2 tareas. Ámbar: 3 o 4. Rojo: 5 o más, o alguna tarea bloqueada durante más de 7 días. |
@@ -63,15 +62,12 @@ Se proponen 4 indicadores que cubren progreso, planificación, flujo de trabajo 
 | Acción si hay desviación | Abrir tareas “EN REVISIÓN” o “NECESITA AYUDA”, repetir las pruebas y retrasar la entrega de la HU afectada si es necesario. |
 | Línea base inicial | Se establecerá al terminar el primer sprint, calculando la media del porcentaje de pruebas superadas en esa iteración. Antes de ello, para la primera medición, tomaremos de referencia un 100% de pruebas superadas. En caso de tener que atrasar demasiado una historia de usuario, se reducirá a un 90% como resultados ideales. |
 
-## 1.5 Tareas pendientes por persona
+## 2. Tareas de medición y seguimiento
 
-| Campo | Contenido |
-| ---| --- |
-| Nombre y propósito | Número de tareas pendientes por personas. Servirá para comprobar la cantidad de trabajo restante por cada uno y su carga de trabajo. |
-| Definición y cálculo | Recuento de tareas activas asignadas a cada miembro en la iteración actual. |
-| Datos necesarios | Miembro asignado a cada tarea y su estado de la iteración activa. |
-| Frecuencia | Semanal. |
-| Responsable | Daniel Robles Cantos |
-| Criterio de interpretación | Verde: entre 2 y 5 tareas. Ámbar: Entre 6 y 7. Rojo: 8 o más. |
-| Acción si hay desviación | Reasignar tareas o dividir en caso de excesivo trabajo. En caso extremo y posible, mover tareas a una siguiente iteración. |
-| Línea base inicial | En el reparto inicial de tareas al inicio de la iteración |
+Estas tareas forman parte del plan de trabajo y deben existir en ClickUp con responsable, estimación y periodicidad. El enlace o identificador de cada tarea se añadirá cuando se cree en el tablero.
+
+| Tarea | Responsable | Estimación | Periodicidad / resultado |
+| --- | --- | ---: | --- |
+| Recopilar los datos de los cuatro indicadores y actualizar el registro de métricas | Alfonso Ramos Rojas | 1 h | Semanal; tabla actualizada y fecha de medición |
+| Revisar las desviaciones, bloqueos y acciones correctivas con el equipo | Marina Fernández Serrano | 30 min | Semanal; decisiones y acciones registradas |
+| Validar el informe de métricas y comunicar cambios de alcance o planificación | Javier Urbaneja Benítez | 30 min | Semanal; validación del Product Owner |
