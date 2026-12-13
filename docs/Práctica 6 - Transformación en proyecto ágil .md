@@ -30,7 +30,7 @@ Ya que todos somos Developers por el contexto de la asignatura, las personas que
 
 ## **Artefactos y compromisos**
 
-El Product Owner, Javier Urbaneja Benítez, es el único responsable de decidir qué historias y tareas se incorporan al Sprint Backlog. Esta misma decisión se refleja en GitHub Issues y en ClickUp; ClickUp no tendrá un responsable distinto para la selección del Sprint Backlog.
+Alfonso Ramos Rojas, como Product Owner, ordena el Product Backlog y aclara las prioridades. Durante el Sprint Planning, los Developers seleccionan con Alfonso las historias y tareas que caben en el Sprint. Javier Urbaneja Benítez, como Scrum Master, facilita la reunión y ayuda a resolver bloqueos. El Sprint Backlog acordado se refleja en ClickUp y en las issues correspondientes de GitHub.
 
 El trabajo que se asignará para el Sprint Backlog se elegirá teniendo en cuenta el coste de realizar las tareas (pues disponemos de personas y tiempo muy limitados) y del interés que podrían tener los StakeHolders
 
