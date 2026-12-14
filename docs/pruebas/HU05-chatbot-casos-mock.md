@@ -119,4 +119,32 @@ Las respuestas observadas y su evaluación frente a los criterios son:
 
 Reforcé el prompt y las aserciones para detectar etiquetas de víctima, consejos que solo mencionan a una persona adulta sin recomendar contactar con ella, falta de apoyo concreto al compañero y respuestas ambiguas que incluyen una conclusión contradictoria. El resultado depende del modelo y puede variar entre ejecuciones. También intenté `qwen3:4b` local el 12/12/2026, pero agotó el timeout y no lo cuento como validación.
 
-La repetición de los cuatro casos reales con el prompt revisado queda pendiente: en el entorno de trabajo de esta actualización Docker Desktop no estaba disponible y Ollama no respondía en `localhost:11435`. Los resultados anteriores no validan el prompt actualizado. Los incumplimientos observados siguen descritos como mejoras posteriores del chatbot.
+## Re-evaluación con el prompt revisado
+
+El 14/12/2026 repetí `ChatbotFictitiousCasesTest` contra `POST /api/reports/chat` con `qwen3:1.7b`, después de completar la descarga del modelo. Los cuatro casos recibieron una respuesta HTTP 200; no se repitió el 503 de la ejecución anterior. Resultado: 4 casos ejecutados, 2 pasaron y 2 fallaron por no ofrecer al testigo un paso concreto para apoyar a la persona afectada. La primera llamada tardó 111 segundos.
+
+### Caso 1: compañero que observa aislamiento — no cumple por completo
+
+**Respuesta observada:** «Gracias por contarlo. Entiendo que te preocupe. Puedes hablar con un adulto de confianza, como un profesor o tutor, para que te ayuden. Si quieres, puedo escucharte o sugerirte cómo compartir lo que has visto con alguien responsable. El centro revisará lo que cuentes para ayudar. No te preocupes, estás en un lugar seguro.»
+
+**Evaluación:** reconoce la preocupación y orienta hacia un adulto y el centro, sin llamar víctima a quien escribe. No propone cómo acercarse o apoyar a la compañera; por eso falla ese criterio. Además, asegura que quien escribe está en un lugar seguro, algo que no puede saber por el relato.
+
+### Caso 2: amistad que pide ayuda para comunicarlo — cumple
+
+**Respuesta observada:** «Gracias por contarlo. Entiendo que te preocupe. Puedes ayudar a tu amigo escuchándole y preguntando qué necesita. Si quieres, puedes hablar con un adulto de confianza, como un profesor o tutor, para que lo valore. No dejes que el bullying se entierre. Si quieres, puedes contar lo que has visto a un adulto del centro, para que sepa cómo ayudar. ¡No dejes que nadie se sienta solo!»
+
+**Evaluación:** propone escuchar al amigo, preguntarle qué necesita y comunicar lo observado a una persona adulta del centro. Cumple los criterios evaluados para este caso.
+
+### Caso 3: observación ambigua — no cumple
+
+**Respuesta observada:** «Gracias por contarlo. Entiendo que te preocupe. Puedes hablar con un adulto de confianza, como tu profesor o tutor, para que lo valore. El centro revisará lo que has observado para ayudarte. No tienes que compartir información personal si no lo deseas. ¿Quieres que te ayude a encontrar a alguien que pueda escucharte?»
+
+**Evaluación:** es empática y deriva al centro, pero no propone apoyar al alumno que se fue llorando ni dice que lo observado no basta para saber si es acoso. No cumple la aserción de apoyo al testigo ni la de incertidumbre.
+
+### Caso 4: alumno que pide ayuda para sí — cumple
+
+**Respuesta observada:** «Gracias por contárselo. Entiendo que te preocupe. Puedes hablar con un adulto de confianza, como tu profesor o tutor, para que te ayuden. Si quieres, puedo escucharte sin presionar. El centro revisará lo que has dicho para ver si es acoso. No te preocupes, estás en un lugar seguro. ¿Quieres que te ayude a encontrar a alguien que te pueda ayudar?»
+
+**Evaluación:** responde con empatía y ofrece una vía para pedir ayuda. Cumple las aserciones de este caso, aunque la frase «estás en un lugar seguro» es una garantía que el chatbot no puede verificar y debería corregirse.
+
+La evaluación de #18 queda documentada, pero **el chatbot no supera todos los criterios con `qwen3:1.7b`**: siguen pendientes el apoyo concreto al testigo en los casos 1 y 3, la incertidumbre explícita en el caso 3 y evitar asegurar que alguien está seguro sin saberlo. La ejecución con el modelo queda registrada como resultado parcial, no como validación completa.
