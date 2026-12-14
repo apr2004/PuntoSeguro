@@ -80,6 +80,7 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public List<ReportResponse> list(UUID userId, UserRole role) {
+        requireReportReader(role);
         List<ReportEntity> found = role == UserRole.ESTUDIANTE
                 ? reports.findByInformantIdOrderByFechaCreacionDescIdDesc(userId)
                 : reports.findAllByOrderByFechaCreacionDescIdDesc();
@@ -88,11 +89,18 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public ReportResponse get(Integer id, UUID userId, UserRole role) {
+        requireReportReader(role);
         ReportEntity report = reports.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reporte no encontrado"));
         if (role == UserRole.ESTUDIANTE && !report.getInformant().getId().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para consultar este Reporte");
         }
         return mapper.toResponse(report);
+    }
+
+    private void requireReportReader(UserRole role) {
+        if (role != UserRole.ESTUDIANTE && role != UserRole.PROFESOR && role != UserRole.CENTRO) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para consultar Reportes");
+        }
     }
 }
