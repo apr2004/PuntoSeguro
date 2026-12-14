@@ -92,6 +92,9 @@ public class ObservationService {
         observation.setStudent(student);
         observation.setAuthor(author);
         observation.setTexto(request.getTexto());
+        if (request.getIndicioAbandono() != null) {
+            observation.setIndicioAbandono(request.getIndicioAbandono());
+        }
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
         observation.setFechaCreacion(now);
         Observation saved = observations.saveAndFlush(observation);
@@ -109,6 +112,9 @@ public class ObservationService {
             throw new AccessDeniedException("No puedes modificar la observación de otro docente");
         }
         observation.setTexto(request.getTexto());
+        if (request.getIndicioAbandono() != null) {
+            observation.setIndicioAbandono(request.getIndicioAbandono());
+        }
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
         Observation saved = observations.saveAndFlush(observation);
         saveHistory(saved, users.getReferenceById(principal.getId()), now);
@@ -120,6 +126,7 @@ public class ObservationService {
         version.setObservation(observation);
         version.setEditor(editor);
         version.setTexto(observation.getTexto());
+        version.setIndicioAbandono(observation.isIndicioAbandono());
         version.setFechaEdicion(date);
         version.setImportado(false);
         history.saveAndFlush(version);

@@ -7,5 +7,6 @@ import java.time.LocalDateTime;
  @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="id_alumno") private Student student;
  @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="id_autor") private UserEntity author;
  @Column(nullable=false,columnDefinition="text") private String texto;
+ @Column(name="indicio_abandono",nullable=false) private boolean indicioAbandono;
  @Column(name="fecha_creacion",nullable=false) private LocalDateTime fechaCreacion;
 }

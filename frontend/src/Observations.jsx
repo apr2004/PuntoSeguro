@@ -10,6 +10,7 @@ const formatDate = value => dateFormat.format(new Date(/[zZ]|[+-]\d\d:\d\d$/.tes
 function Observations({ token, studentId, role, userId }) {
   const [observations, setObservations] = useState([]);
   const [texto, setTexto] = useState('');
+  const [indicioAbandono, setIndicioAbandono] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [teachers, setTeachers] = useState([]);
   const [assigned, setAssigned] = useState([]);
@@ -29,7 +30,7 @@ function Observations({ token, studentId, role, userId }) {
     let alive = true;
     historyEpoch.current += 1;
     historyRequests.current = {};
-    setObservations([]); setTexto(''); setEditingId(null); setHistoryById({}); setHistoryLoading({});
+    setObservations([]); setTexto(''); setIndicioAbandono(false); setEditingId(null); setHistoryById({}); setHistoryLoading({});
     setError(''); setNotice(''); setDenied(false); setLoading(true);
     const requests = [api(token, `/students/${studentId}/observations`)];
     if (role === 'CENTRO') requests.push(api(token, '/teachers'), api(token, `/students/${studentId}/teachers`));
@@ -49,13 +50,13 @@ function Observations({ token, studentId, role, userId }) {
     const editing = editingId;
     try {
       const path = `/students/${studentId}/observations${editing ? `/${editing}` : ''}`;
-      await api(token, path, { method: editing ? 'PUT' : 'POST', body: JSON.stringify({ texto }) });
+      await api(token, path, { method: editing ? 'PUT' : 'POST', body: JSON.stringify({ texto, indicioAbandono }) });
       // Una respuesta de historial anterior ya no refleja el texto guardado.
       historyEpoch.current += 1;
       historyRequests.current = {};
       setHistoryLoading({}); setHistoryById({});
       setObservations(await api(token, `/students/${studentId}/observations`));
-      setTexto(''); setEditingId(null); setNotice(editing ? 'Observación corregida.' : 'Observación registrada.');
+      setTexto(''); setIndicioAbandono(false); setEditingId(null); setNotice(editing ? 'Observación corregida.' : 'Observación registrada.');
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
@@ -94,26 +95,29 @@ function Observations({ token, studentId, role, userId }) {
       <div className="record-list">{observations.map(o => <article className="record observation" key={o.id}>
         <div>
           <p className="observation-text">{o.texto}</p>
+          {o.indicioAbandono && <p className="hint">Marcada como posible indicio de abandono.</p>}
           <small>{o.autor.nombre} · <time dateTime={o.fechaCreacion}>{formatDate(o.fechaCreacion)}</time></small>
           {historyById[o.id] && <>
             <ol className="observation-history" aria-label={`Historial de la observación de ${o.autor.nombre}`}>
-              {historyById[o.id].map(version => <li key={version.id}><p>{version.texto}</p><small>{version.autor.nombre} · <time dateTime={version.fechaEdicion}>{formatDate(version.fechaEdicion)}</time>{version.importado && <span className="imported-version">Versión importada</span>}</small></li>)}
+              {historyById[o.id].map(version => <li key={version.id}><p>{version.texto}</p>{version.indicioAbandono && <p className="hint">Marcada como indicio de abandono.</p>}<small>{version.autor.nombre} · <time dateTime={version.fechaEdicion}>{formatDate(version.fechaEdicion)}</time>{version.importado && <span className="imported-version">Versión importada</span>}</small></li>)}
             </ol>
             {historyById[o.id].some(version => version.importado) && <p className="hint">El historial empezó después de esta observación. Si ya se había corregido antes, esas ediciones no se pueden reconstruir.</p>}
           </>}
         </div>
         <div className="record-actions">
           <button type="button" onClick={() => toggleHistory(o.id)} disabled={historyLoading[o.id]}>{historyLoading[o.id] ? 'Cargando…' : historyById[o.id] ? 'Ocultar historial' : 'Ver historial'}</button>
-          {(role === 'CENTRO' || o.autor.id === userId) && <button type="button" disabled={busy} onClick={() => { setEditingId(o.id); setTexto(o.texto); setError(''); setNotice(''); }}>Corregir</button>}
+          {(role === 'CENTRO' || o.autor.id === userId) && <button type="button" disabled={busy} onClick={() => { setEditingId(o.id); setTexto(o.texto); setIndicioAbandono(o.indicioAbandono); setError(''); setNotice(''); }}>Corregir</button>}
         </div>
       </article>)}</div>}
     {editingId && <form className="entry-form" onSubmit={save}><h3>Corregir observación</h3>
       <label>Texto<textarea required rows="4" value={texto} onChange={e => setTexto(e.target.value)} aria-invalid={tooLong}/></label>
+      <label className="follow-up-check"><input type="checkbox" checked={indicioAbandono} onChange={event => setIndicioAbandono(event.target.checked)} /> Posible indicio de abandono escolar</label>
       <p className={tooLong ? 'message error' : 'hint'}>{length} de {MAX_LENGTH} caracteres.</p>
-      <div className="actions"><button className="primary" disabled={busy || length === 0 || tooLong}>Guardar corrección</button><button type="button" className="secondary" onClick={() => { setEditingId(null); setTexto(''); }}>Cancelar</button></div>
+      <div className="actions"><button className="primary" disabled={busy || length === 0 || tooLong}>Guardar corrección</button><button type="button" className="secondary" onClick={() => { setEditingId(null); setTexto(''); setIndicioAbandono(false); }}>Cancelar</button></div>
     </form>}
     {canWrite && !editingId && <form className="entry-form" onSubmit={save}><h3>Nueva observación</h3>
       <label>Observación<textarea required rows="4" value={texto} onChange={e => setTexto(e.target.value)} aria-invalid={tooLong} aria-describedby="observation-length" placeholder="Describe lo que has observado sobre la evolución del alumno."/></label>
+      <label className="follow-up-check"><input type="checkbox" checked={indicioAbandono} onChange={event => setIndicioAbandono(event.target.checked)} /> Posible indicio de abandono escolar</label>
       <p id="observation-length" className={tooLong ? 'message error' : 'hint'} aria-live="polite">{tooLong ? `El texto supera la longitud máxima: ${length} de ${MAX_LENGTH} caracteres.` : `${length} de ${MAX_LENGTH} caracteres.`}</p>
       <div className="actions"><button className="primary" disabled={busy || length === 0 || tooLong}>{busy ? 'Guardando…' : 'Añadir observación'}</button></div>
     </form>}
