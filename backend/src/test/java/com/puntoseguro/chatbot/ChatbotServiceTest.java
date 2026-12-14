@@ -36,7 +36,7 @@ class ChatbotServiceTest {
     @Test
     void asksTheModelToStateUncertaintyForAnIsolatedIncident() {
         LlmClient fake = (system, message, schema) -> {
-            assertTrue(system.contains("Con lo que cuentas no se puede saber si es acoso"));
+            assertTrue(system.contains("Con lo que has observado no se puede saber si es acoso"));
             assertTrue(system.contains("No concluyas que existe acoso a partir de una discusión aislada"));
             assertTrue(message.contains("dos alumnos discutir y uno se fue llorando"));
             return "{\"respuesta\":\"El acoso puede ser difícil de ver. Cuéntaselo a un profesor.\",\"puedeContinuar\":true}";
