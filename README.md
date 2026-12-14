@@ -47,3 +47,11 @@ Los casos ficticios contra el LLM real se ejecutan a mano con `PUNTOSEGURO_LLM_A
 - Las reglas iniciales de abandono usan 30 días y requieren dos factores. Cuentan tres días distintos con asistencia de tipo «Falta» o «Falta injustificada», una media inferior a 5 con al menos dos calificaciones, y las observaciones que un docente marque expresamente como indicio. Las faltas justificadas y los datos ausentes no suman. Ajusta estas reglas de demostración en `.env` con `PUNTOSEGURO_DROPOUT_WINDOW_DAYS`, `PUNTOSEGURO_DROPOUT_ABSENT_DAYS`, `PUNTOSEGURO_DROPOUT_GRADE_SAMPLE`, `PUNTOSEGURO_DROPOUT_GRADE_THRESHOLD` y `PUNTOSEGURO_DROPOUT_MINIMUM_SIGNALS`.
 - En **Estudiantes → Casos confirmados y medidas**, el centro registra los casos que ha validado. El centro y los docentes asignados pueden registrar medidas y consultar su autoría, aplicación e historial.
 - Si el centro autoriza reutilizar un caso, la búsqueda compara el tipo de acoso y la reiteración con casos anteriores de otros estudiantes. Muestra categorías de medidas aplicadas en grupos de al menos tres estudiantes y solo muestra resultados que alcancen ese mismo mínimo. Las comparaciones no incluyen expedientes, fechas, identificadores ni texto libre. Si faltan precedentes comparables, se muestran pautas generales.
+
+## Cierre P8 y estado de HU05/HU06
+
+La reevaluación de HU05 encontró que una discusión aislada y que alguien se vaya llorando no bastan para concluir que hay acoso. Se reforzaron el prompt y la respuesta segura del chatbot; la evaluación con el modelo tras esos cambios sigue pendiente. La matriz por rol y vínculo y el registro reconstruido del Sprint 1 están en [`docs/sprints/`](docs/sprints/).
+
+## Preparación P9 — Open Source
+
+El proyecto incluye Apache License 2.0 y guías para contribuir y reportar vulnerabilidades. La licencia de dependencias y materiales de terceros, la limpieza completa del historial Git y la configuración para producción siguen pendientes. No publiques una release hasta cerrar los bloqueos descritos en [`docs/open-source/`](docs/open-source/); los archivos de reunión y su historial no deben distribuirse.
