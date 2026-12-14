@@ -1,0 +1,12 @@
+PR10 | Ejecución del test adjunto
+Fecha de inicio (Europe/Madrid): 2026-12-09 17:43:20 +01:00
+Commit base de PuntoSeguro: 4df8e4e1b9010e7d42d01cde736b7403d92f7c55
+SHA-256 de PR10.zip: 432B4B047806BDB30E77F04D8513548992FECC32EF9AAA6F7B9B0896CDF2C651
+SHA-256 de verify-pr10.cjs: C1AE7E5954B385D2951E6783274083B56390F6AA07DA8F9CB4ADB8FE7FFA566A
+Entorno: Node.js v22.22.3, Playwright 1.65.2, Google Chrome, API Spring Boot y PostgreSQL 17
+URL: http://127.0.0.1:3000
+Comando (desde PR10/test): node verify-pr10.cjs
+
+Alertas en la base local: 0
+OK: autenticación y endpoint reales; prioridad, filtros combinados, vacío, conversación, actualización y filtros en móvil con alertas ficticias.
+Código de salida de Node.js: 0

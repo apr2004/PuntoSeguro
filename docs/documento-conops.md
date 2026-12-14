@@ -61,7 +61,7 @@ Con ello, el sistema pretende actuar como una herramienta de apoyo preventivo y 
 *   **Usuario interno malintencionado: Agentes  maliciosos con acceso interno a la aplicación que quieren acceder a datos y recursos a los cuales no tienen permiso**
 ## **4.2. Diagrama Tropos**
 
-![Diagrama ConOps](img/conops-diagrama.jpg)
+![Diagrama ConOps](conops-diagrama.jpg)
 ## **4.3. Relaciones entre objetivos**
 El objetivo más principal es obtener orientación ante una situación de acoso. Este objetivo lo tienen tanto alumnos, padre, madre o tutores legales, y profesores. Este mismo objetivo se extiende en los objetivos de recibir orientación basada en el contexto concreto del alumno y en obtener orientación basada en información de casos anteriores.
 Este objetivo principal incluye los objetivos de poder comunicar la situación, comprobar si existen casos confirmados relevantes, y recibir pautas generales de actuación.

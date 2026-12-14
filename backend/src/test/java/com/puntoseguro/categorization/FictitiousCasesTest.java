@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Punto de prueba S2: la Categorización con el LLM real y casos ficticios. Solo con datos ficticios (ver docs/adr/0001).
  * Se ejecuta a mano, con la clave en el entorno:
- *   PUNTOSEGURO_LLM_API_KEY=... ./mvnw test -Dtest=FictitiousCasesTest
+ *   PUNTOSEGURO_LLM_API_KEY=... bash ./mvnw test -Dtest=FictitiousCasesTest
  * Se salta si no hay clave (con Ollama, PUNTOSEGURO_LLM_API_KEY=ollama). Solo comprueba los campos clave, no el texto del resumen,
  * porque el modelo no es determinista.
  */

@@ -1,0 +1,29 @@
+@startuml
+rectangle "Punto Seguro" {
+	usecase (Consultar alertas de alumnos asignados) as Consultar_alertas_de_alumnos_asignados
+	usecase (Restringir acceso a alertas asignadas) as Restringir_acceso_a_alertas_asignadas
+	usecase (Gestionar y atender alertas urgentes) as Gestionar_y_atender_alertas_urgentes
+	usecase (Garantizar gestión segura de alertas) as Garantizar_gesti_n_segura_de_alertas
+	usecase (Filtrar y priorizar alertas) as Filtrar_y_priorizar_alertas
+}
+actor  :Atacante:
+actor  :Centro educativo: as Centro_educativo
+actor  :Alumno:
+actor  :Profesor:
+usecase (Objetivo: proteger la privacidad) as Objetivo__proteger_la_privacidad
+usecase (Amenaza: acceder a alertas ajenas) as Amenaza__acceder_a_alertas_ajenas
+usecase (Amenaza: modificar estados sin autorización) as Amenaza__modificar_estados_sin_autorizaci_n
+usecase (Amenaza: manipular filtros) as Amenaza__manipular_filtros
+usecase (Amenaza: ocultar sus acciones) as Amenaza__ocultar_sus_acciones
+Profesor -- Consultar_alertas_de_alumnos_asignados
+Centro_educativo -- Gestionar_y_atender_alertas_urgentes
+Consultar_alertas_de_alumnos_asignados ..> Restringir_acceso_a_alertas_asignadas : <<Include>>  
+Alumno -- Objetivo__proteger_la_privacidad
+Atacante -- Amenaza__acceder_a_alertas_ajenas
+Amenaza__acceder_a_alertas_ajenas ..> Objetivo__proteger_la_privacidad : amenaza
+Consultar_alertas_de_alumnos_asignados ..> Garantizar_gesti_n_segura_de_alertas : <<Include>>  
+Gestionar_y_atender_alertas_urgentes ..> Filtrar_y_priorizar_alertas : <<Include>>  
+Atacante -- Amenaza__modificar_estados_sin_autorizaci_n
+Atacante -- Amenaza__manipular_filtros
+Atacante -- Amenaza__ocultar_sus_acciones
+@enduml

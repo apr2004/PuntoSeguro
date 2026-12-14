@@ -1,0 +1,66 @@
+@startuml
+class BandejaAlertas
+BandejaAlertas : Existente GET /api/alerts
+BandejaAlertas : Roles PROFESOR y CENTRO
+BandejaAlertas : Estado existente PENDIENTE_REVISION
+BandejaAlertas : Urgencias RIESGO_INMINENTE PREOCUPANTE NORMAL
+BandejaAlertas : Propuesta filtrado y paginacion
+BandejaAlertas : Propuesta priorizacion y cambios de estado
+BandejaAlertas : Propuesta auditoria y control por asignacion
+BandejaAlertas : Nuevos estados pendientes de acuerdo
+
+class ControlAcceso
+ControlAcceso : P1 JWT valido vigente y no revocado en cada peticion
+ControlAcceso : P2 Lectura solo PROFESOR y CENTRO
+ControlAcceso : P2 ESTUDIANTE y TUTOR_LEGAL sin acceso a bandeja
+ControlAcceso : P3 CENTRO solo alertas de su ambito autorizado
+ControlAcceso : P3 PROFESOR solo alumno afectado vinculado fiablemente y asignado
+ControlAcceso : P3 Sin vinculo fiable solo CENTRO en su ambito autorizado
+ControlAcceso : P3 Informante no implica alumno afectado
+ControlAcceso : P3 Propuesta pendiente de validacion por el grupo
+ControlAcceso : P3 Ambito impuesto por servidor no por cliente
+ControlAcceso : P4 Filtros de estado y urgencia con valores permitidos
+ControlAcceso : P5 Solo CENTRO resuelve o descarta RIESGO_INMINENTE
+ControlAcceso : P5 Reglas de otros cambios pendientes de acuerdo
+ControlAcceso : P6 Pendientes por urgencia RIESGO_INMINENTE PREOCUPANTE NORMAL
+ControlAcceso : P6 Misma urgencia por fecha direccion pendiente de acuerdo
+
+class Auditoria
+Auditoria : P7 Registrar lecturas de RIESGO_INMINENTE y PREOCUPANTE
+Auditoria : P7 Registrar todos los cambios de estado
+Auditoria : P7 actorId rol alertaId accion timestamp
+Auditoria : P7 Sin datos identificativos innecesarios de menores
+Auditoria : P7 Proteger registros frente a modificacion y borrado no autorizados
+Auditoria : P7 Garantia de inmutabilidad pendiente de acuerdo
+
+class Pruebas
+Pruebas : T1 Filtros validos ambito autorizado y asignaciones fiables
+Pruebas : T1 Testigo distinto del afectado con asignacion al afectado
+Pruebas : T2 Ambito ajeno en lista detalle filtro y cambio de estado
+Pruebas : T2 Sin afectado fiable solo CENTRO autorizado
+Pruebas : T2 Testigo asignado sin asignacion al afectado no autoriza
+Pruebas : T3 PROFESOR CENTRO ESTUDIANTE y TUTOR_LEGAL
+Pruebas : T4 Filtros validos invalidos malformados y de inyeccion
+Pruebas : T5 Resolver y descartar riesgo inminente casos permitidos y denegados
+Pruebas : T6 Todas las lecturas y cambios auditables campos y minimizacion
+Pruebas : T7 Orden de las tres urgencias y fechas iguales en urgencia
+Pruebas : T8 JWT ausente manipulado caducado o revocado devuelve 401
+Pruebas : T9 Modificacion y borrado no autorizados de auditoria rechazados
+
+class Cobertura
+Cobertura : P1 T8
+Cobertura : P2 T1 T3
+Cobertura : P3 T1 T2
+Cobertura : P4 T1 T4
+Cobertura : P5 T2 T3 T5
+Cobertura : P6 T7
+Cobertura : P7 T6 T9
+
+BandejaAlertas --> ControlAcceso : aplica
+BandejaAlertas --> Auditoria : aplica
+ControlAcceso --> Pruebas : verifica
+Auditoria --> Pruebas : verifica
+Cobertura --> ControlAcceso : relaciona
+Cobertura --> Auditoria : relaciona
+Cobertura --> Pruebas : relaciona
+@enduml

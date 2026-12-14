@@ -20,6 +20,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -72,11 +74,19 @@ class ReportIntegrationTest {
     void witnessCanChatSubmitReportAndCentreReceivesPendingAlert() throws Exception {
         String student = login("estudiante");
         String teacher = login("profesor");
+        String centre = login("centro");
         String conversation = "{\"conversacion\":[{\"rol\":\"ALUMNO\",\"texto\":\"A mi compañero Hugo le empujan en el recreo casi todos los días.\"}]}";
+
+        var beforeChat = call("GET", "alerts", null, centre);
+        assertEquals(200, beforeChat.statusCode(), beforeChat.body());
 
         var chat = call("POST", "reports/chat", conversation, student);
         assertEquals(200, chat.statusCode(), chat.body());
         assertTrue(json.readTree(chat.body()).get("respuesta").asText().contains("persona afectada"));
+
+        var afterChat = call("GET", "alerts", null, centre);
+        assertEquals(200, afterChat.statusCode(), afterChat.body());
+        assertEquals(json.readTree(beforeChat.body()), json.readTree(afterChat.body()));
 
         var created = call("POST", "reports", conversation, student);
         assertEquals(201, created.statusCode(), created.body());
@@ -86,17 +96,37 @@ class ReportIntegrationTest {
         assertEquals("TESTIGO", report.get("categorizacion").get("relacionInformante").asText());
         assertEquals(1, report.get("conversacion").size());
 
-        var alerts = call("GET", "alerts", null, teacher);
-        assertEquals(200, alerts.statusCode(), alerts.body());
-        JsonNode alert = json.readTree(alerts.body()).get(0);
-        assertEquals(reportId, alert.get("reportId").asInt());
+        var centreAlerts = call("GET", "alerts", null, centre);
+        assertEquals(200, centreAlerts.statusCode(), centreAlerts.body());
+        List<JsonNode> matchingAlerts = new ArrayList<>();
+        for (JsonNode candidate : json.readTree(centreAlerts.body())) {
+            if (candidate.path("reportId").asInt() == reportId) {
+                matchingAlerts.add(candidate);
+            }
+        }
+        assertEquals(1, matchingAlerts.size(), centreAlerts.body());
+        JsonNode alert = matchingAlerts.get(0);
         assertEquals("PENDIENTE_REVISION", alert.get("estado").asText());
         assertEquals("PREOCUPANTE", alert.get("nivelUrgencia").asText());
 
+        var teacherAlerts = call("GET", "alerts", null, teacher);
+        assertEquals(200, teacherAlerts.statusCode(), teacherAlerts.body());
+        assertEquals(json.readTree(centreAlerts.body()), json.readTree(teacherAlerts.body()));
+
         var studentAlerts = call("GET", "alerts", null, student);
         assertEquals(403, studentAlerts.statusCode(), studentAlerts.body());
-        var centreReport = call("GET", "reports/" + reportId, null, teacher);
+        var centreReport = call("GET", "reports/" + reportId, null, centre);
         assertEquals(200, centreReport.statusCode(), centreReport.body());
+        JsonNode savedReport = json.readTree(centreReport.body());
+        assertEquals(reportId, savedReport.get("id").asInt());
+        assertEquals(report.get("conversacion"), savedReport.get("conversacion"));
+        assertEquals(report.get("categorizacion"), savedReport.get("categorizacion"));
+        assertEquals(report.get("estadoRevision"), savedReport.get("estadoRevision"));
+
+        String guardian = login("tutor_legal");
+        assertEquals(403, call("GET", "alerts", null, guardian).statusCode());
+        assertEquals(403, call("GET", "reports", null, guardian).statusCode());
+        assertEquals(403, call("GET", "reports/" + reportId, null, guardian).statusCode());
     }
 
     @Test

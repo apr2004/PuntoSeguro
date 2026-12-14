@@ -1,0 +1,24 @@
+Experimento A · Reejecución del script original con API Spring Boot y PostgreSQL 17.12
+v25.9.0
+Playwright 1.65.2 / Google Chrome / Vite preview en el puerto 3000
+Alertas en la base local: 0
+OK: autenticación y endpoint reales; prioridad, filtros combinados, vacío, conversación, actualización y filtros en móvil con alertas ficticias.
+Código de salida del test original de A: 0
+
+Comprobación complementaria del backend base compartido · solo cuentas de desarrollo
+GET /api/alerts sin sesión → 401
+GET /api/alerts como centro → 200
+GET /api/alerts como profesor → 200
+GET /api/alerts como estudiante → 403
+GET /api/alerts como tutor_legal → 403
+
+Experimento B · Comprobación complementaria de interfaz (adaptada a B durante la revisión)
+Alertas en la base local: 0
+Cabecera al mostrar todos los estados: Por revisar
+OK: autenticación y endpoint reales; prioridad, filtros combinados, vacío, conversación, actualización y filtros en móvil con alertas ficticias.
+Código de salida de la comprobación de interfaz de B: 0
+
+Verificación de las copias incluidas
+Frontend A y frontend B: npm run build -- --configLoader runner → código 0 (Vite 6.4.6).
+Backend compartido: mvn -B -DskipTests package → BUILD SUCCESS (Spring Boot 4.1.1).
+Docker Compose: docker compose config -q → código 0 en A y B.

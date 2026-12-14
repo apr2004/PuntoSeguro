@@ -1,0 +1,26 @@
+# Matriz de trazabilidad propuesta
+
+La política de ámbito es una propuesta provisional pendiente de validación por el grupo. Los modelos describen el objetivo de la práctica, no un comportamiento ya implementado. Todos los cambios de bandeja, controles y pruebas aquí indicados que exceden el estado actual requieren validación frente al prompt común. Los identificadores P1–P7 y T1–T9 pertenecen al DSM actualizado; no se ha ejecutado ninguna de estas pruebas.
+
+| Amenaza | Objetivo de seguridad en Secure Tropos | Propiedad DSM | Pruebas propuestas |
+|---|---|---|---|
+| Suplantar identidad o usar una sesión inválida | Exigir autenticación válida | P1: JWT válido, vigente y no revocado | T8: ausencia, manipulación, caducidad y revocación → 401; también caso válido |
+| Acceder a alertas sin rol o ajenas | Controlar acceso por rol; restringir a alumnos asignados; proteger privacidad | P2: solo PROFESOR y CENTRO; P3: CENTRO dentro de su ámbito, PROFESOR solo con vínculo fiable al afectado asignado; sin vínculo fiable solo CENTRO dentro de su ámbito, sin presumir que el informante sea el afectado | T1, T2, T3: roles, asignaciones, testigos, ausencia de vínculo fiable, ámbito ajeno, filtros manipulados y detalle |
+| Manipular filtros o inyectar expresiones | Validar filtros | P4: listas blancas de estado y urgencia | T1 y T4: valores válidos, no válidos, malformados e intentos de inyección; inválidos → 400 |
+| Modificar estados sin autorización | Autorizar cambios; restringir ámbito | P2, P3 y P5: solo CENTRO puede resolver o descartar RIESGO_INMINENTE; el resto de transiciones está pendiente | T2, T3 y T5: ambos cambios por roles permitidos y denegados, ámbito ajeno y valores de transición; sin asumir permisos no acordados |
+| Retrasar alertas urgentes | Priorizar alertas pendientes | P6: RIESGO_INMINENTE, PREOCUPANTE y NORMAL; fecha entre mismas urgencias | T7: tres niveles, desempate por fecha y resultados paginados; sentido de fecha pendiente |
+| Ocultar o alterar acciones | Registrar lecturas y cambios; proteger registros | P7: lecturas de alertas RIESGO_INMINENTE y PREOCUPANTE, todas las transiciones; campos mínimos y protección contra manipulación | T6: lectura de cada nivel auditable y cada transición, listado y detalle si proceden, campos actorId, rol, alertaId, acción y timestamp, ausencia de datos identificativos innecesarios; T9: rechazar modificación y borrado no autorizados |
+
+## Casos y límites de las pruebas
+
+- **T1:** PROFESOR y CENTRO consultan filtros válidos y paginación cuando se acuerde. CENTRO obtiene las alertas de su ámbito autorizado. PROFESOR obtiene una alerta vinculada de forma fiable a un alumno afectado asignado, incluso si la presentó un testigo distinto. Se comprueba que los resultados respetan el ámbito.
+- **T2:** PROFESOR no obtiene alertas de afectados no asignados ni amplía el ámbito con parámetros o identificadores. Si el informante es un testigo asignado al profesor pero el afectado no lo está, no hay acceso; si no se identifica de forma fiable al afectado, tampoco, aunque el testigo esté asignado. CENTRO autorizado sí puede consultar la alerta sin vínculo fiable dentro de su ámbito, pero un CENTRO fuera de él no puede. Probar listado y detalle si existe; aplicar el ámbito a mutaciones según la política de permisos acordada. Rechazo o ignorar parámetros quedan por acordar.
+- **T3:** PROFESOR y CENTRO pueden consultar dentro del ámbito; ESTUDIANTE y TUTOR_LEGAL reciben 403 con credenciales válidas. Las pruebas de escritura no deben asumir una matriz de permisos aún no acordada.
+- **T4:** cada filtro acepta los valores enumerados acordados y rechaza valores desconocidos, entradas malformadas o inyecciones con 400. La semántica de parámetros ausentes y vacíos se decidirá.
+- **T5:** para RIESGO_INMINENTE, CENTRO autorizado y dentro de ámbito puede resolver y descartar; PROFESOR, ESTUDIANTE y TUTOR_LEGAL no pueden hacerlo. Probar ambos cambios por separado y verificar ausencia de efectos ante denegación. Los nombres concretos de los estados y transiciones están pendientes.
+- **T6:** comprobar registros de lectura para ambos niveles auditables y de cada transición válida, tanto por acción individual como por listado cuando corresponda, con campos obligatorios completos y sin datos identificativos innecesarios. Definir qué cuenta como lectura y qué ocurre si la auditoría falla antes de fijar resultados.
+- **T7:** comprobar los tres niveles y fecha para urgencias iguales, incluidos empates y paginación estable según la regla que se acuerde. No se asigna sentido a la fecha por defecto.
+- **T8:** probar JWT ausente, manipulado, caducado o revocado con respuesta 401, además de un JWT válido que alcance una operación permitida.
+- **T9:** intentar modificar y eliminar registros mediante cada vía no autorizada aplicable y verificar que se rechaza y conserva el registro. Esta prueba, por sí sola, no demuestra inmutabilidad absoluta ni protección frente a administradores o acceso directo a la base de datos.
+
+El modelo no demuestra que las pruebas cubran todas las amenazas; por ejemplo, T7 verifica la ordenación, no que la atención humana suceda a tiempo. Las contramedidas restantes y el alcance de auditoría se detallan en decisiones-pendientes.md.

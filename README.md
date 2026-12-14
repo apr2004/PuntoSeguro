@@ -40,3 +40,18 @@ Para usar un LLM local en lugar de Groq, añade a tu `.env` `PUNTOSEGURO_LLM_URL
 Los prompts en español están en `backend/src/main/resources/prompts/` (`categorizacion.md` y `chatbot.md`, el system prompt base del chatbot) y la lista editable de la red de seguridad de Riesgo inminente, en `backend/src/main/resources/categorization/palabras_riesgo.txt`. El frontend ofrece el **Chat de apoyo** para que el alumno pueda contar algo que le afecta o que ha observado y enviar el Reporte al centro. `POST /api/reports/chat` genera orientación sin suponer que el Informante sea la persona afectada; `POST /api/reports` persiste la conversación y crea una alerta `PENDIENTE_REVISION`. El equipo con rol `PROFESOR` o `CENTRO` consulta las alertas en `GET /api/alerts` y el detalle de los Reportes en `GET /api/reports/{id}`. Una alerta nunca confirma automáticamente un Caso confirmado.
 
 Los casos ficticios contra el LLM real se ejecutan a mano con `PUNTOSEGURO_LLM_API_KEY=... ./mvnw test -Dtest=FictitiousCasesTest` y se saltan si no hay clave. Las pruebas de chat, persistencia, permisos y alertas usan un LLM falso y no transmiten relatos reales.
+
+## Alertas y seguimiento
+
+- En **Alertas**, el centro consulta los reportes enviados y el riesgo de abandono del alumnado. El docente ve las alertas de abandono de sus estudiantes asignados. Cada alerta académica enumera los factores que dispararon la revisión.
+- Las reglas iniciales de abandono usan 30 días y requieren dos factores. Cuentan tres días distintos con asistencia de tipo «Falta» o «Falta injustificada», una media inferior a 5 con al menos dos calificaciones, y las observaciones que un docente marque expresamente como indicio. Las faltas justificadas y los datos ausentes no suman. Ajusta estas reglas de demostración en `.env` con `PUNTOSEGURO_DROPOUT_WINDOW_DAYS`, `PUNTOSEGURO_DROPOUT_ABSENT_DAYS`, `PUNTOSEGURO_DROPOUT_GRADE_SAMPLE`, `PUNTOSEGURO_DROPOUT_GRADE_THRESHOLD` y `PUNTOSEGURO_DROPOUT_MINIMUM_SIGNALS`.
+- En **Estudiantes → Casos confirmados y medidas**, el centro registra los casos que ha validado. El centro y los docentes asignados pueden registrar medidas y consultar su autoría, aplicación e historial.
+- Si el centro autoriza reutilizar un caso, la búsqueda compara el tipo de acoso y la reiteración con casos anteriores de otros estudiantes. Muestra categorías de medidas aplicadas en grupos de al menos tres estudiantes y solo muestra resultados que alcancen ese mismo mínimo. Las comparaciones no incluyen expedientes, fechas, identificadores ni texto libre. Si faltan precedentes comparables, se muestran pautas generales.
+
+## Cierre P8 y estado de HU05/HU06
+
+La reevaluación de HU05 encontró que una discusión aislada y que alguien se vaya llorando no bastan para concluir que hay acoso. Se reforzaron el prompt y la respuesta segura del chatbot; la evaluación con el modelo tras esos cambios sigue pendiente. La matriz por rol y vínculo y el registro reconstruido del Sprint 1 están en [`docs/sprints/`](docs/sprints/).
+
+## Preparación P9 — Open Source
+
+El proyecto incluye Apache License 2.0 y guías para contribuir y reportar vulnerabilidades. La licencia de dependencias y materiales de terceros, la limpieza completa del historial Git y la configuración para producción siguen pendientes. No publiques una release hasta cerrar los bloqueos descritos en [`docs/open-source/`](docs/open-source/); los archivos de reunión y su historial no deben distribuirse.

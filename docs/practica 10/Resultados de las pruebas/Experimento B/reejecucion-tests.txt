@@ -1,0 +1,45 @@
+Práctica 10 | Reejecución de las pruebas unitarias del experimento B
+Node.js v22.22.3
+Comando (desde codigo/frontend): node --test test/alertFilters.test.js
+
+TAP version 13
+# Subtest: combina estado y urgencia sin incluir otros estados
+ok 1 - combina estado y urgencia sin incluir otros estados
+  ---
+  duration_ms: 4.773
+  type: 'test'
+  ...
+# Subtest: sin resultados devuelve una lista vacia
+ok 2 - sin resultados devuelve una lista vacia
+  ---
+  duration_ms: 0.179
+  type: 'test'
+  ...
+# Subtest: por revisar prioriza riesgo y ordena por fecha en ambos grupos
+ok 3 - por revisar prioriza riesgo y ordena por fecha en ambos grupos
+  ---
+  duration_ms: 0.1348
+  type: 'test'
+  ...
+# Subtest: opciones todos muestran todos los estados y urgencias por fecha
+ok 4 - opciones todos muestran todos los estados y urgencias por fecha
+  ---
+  duration_ms: 0.2323
+  type: 'test'
+  ...
+# Subtest: filtrar y ordenar no modifica los datos originales
+ok 5 - filtrar y ordenar no modifica los datos originales
+  ---
+  duration_ms: 1.1932
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 197.8007
+Código de salida de Node.js: 0

@@ -30,6 +30,9 @@ public class ObservationHistory {
     @Column(name = "fecha_edicion", nullable = false)
     private LocalDateTime fechaEdicion;
 
+    @Column(name = "indicio_abandono", nullable = false)
+    private boolean indicioAbandono;
+
     /** true si la versión se copió de una observación anterior a la existencia del historial. */
     @Column(nullable = false)
     private boolean importado;

@@ -23,16 +23,25 @@ Ya que todos somos Developers por el contexto de la asignatura, las personas que
 | :---- | :---- |
 | Duración del Sprint | 2 semanas |
 | Sprint Planning | Al inicio del Sprint, el equipo acuerda un objetivo, selecciona HU priorizadas que pueda terminar y las descompone en tareas, vinculadas a criterios de aceptación. |
-| Scrum Meeting | Reunión cada 3 días de 15 minutos para inspeccionar el avance hacia el objetivo, coordinar el trabajo y hacer visibles los bloqueos. |
+| Scrum Meeting | Reunión diaria de 15 minutos para inspeccionar el avance hacia el objetivo, coordinar el trabajo y hacer visibles los bloqueos. Si el calendario académico impide reunirse, cada persona deja antes de esa franja su avance, siguiente paso y bloqueo en ClickUp; esto es una excepción operativa y no cambia la cadencia diaria. |
 | Refinamiento | Revisar durante el Sprint las HU candidatas, aclarar criterios, dependencias y riesgos, y dividir las historias demasiado grandes antes de seleccionarlas. |
 | Sprint Review | Al final del Sprint, probar la app con datos ficticios y ver si todo funciona correctamente. |
 | Retrospectiva | Reservar 30 minutos para identificar una práctica que ayudó, un problema concreto y una mejora que el equipo probará en el siguiente Sprint. |
 
 ## **Artefactos y compromisos**
 
-El responsable de decidir qué tareas se asignarán al Sprint Backlog será Javier Urbaneja Benítez.
+Alfonso Ramos Rojas, como Product Owner, ordena el Product Backlog y aclara las prioridades. Durante el Sprint Planning, los Developers seleccionan con Alfonso las historias y tareas que caben en el Sprint. Javier Urbaneja Benítez, como Scrum Master, facilita la reunión y ayuda a resolver bloqueos. El Sprint Backlog acordado se refleja en ClickUp y en las issues correspondientes de GitHub.
 
 El trabajo que se asignará para el Sprint Backlog se elegirá teniendo en cuenta el coste de realizar las tareas (pues disponemos de personas y tiempo muy limitados) y del interés que podrían tener los StakeHolders
+
+### Definition of Done
+
+Una historia se considerará terminada cuando cumpla todos los siguientes criterios:
+
+- Cumple todos los criterios de aceptación acordados para la historia.
+- Está implementada e integrada con el resto del sistema, y la aplicación compila y se ejecuta en el entorno de prueba.
+- Se han realizado las pruebas necesarias, incluyendo pruebas automatizadas de la lógica y de los permisos cuando corresponda, y todas pasan.
+- Otra persona del equipo ha revisado los cambios antes de su integración. Los cambios relacionados con permisos, datos sensibles o anonimización cuentan siempre con una segunda revisión.
 
 # 
 
@@ -92,7 +101,7 @@ El trabajo que se asignará para el Sprint Backlog se elegirá teniendo en cuent
 | Tema | Acuerdo de ejemplo por revisar |
 | :---- | :---- |
 | Comunicación | ClickUp será el lugar de referencia para las tareas, su estado y las decisiones del proyecto.  Usaremos el chat habitual del equipo para consultas breves; si una conversación cambia requisitos o decisiones, quien la inicie dejará un resumen en ClickUp.  |
-| Scrum Meeting | Haremos una reunión de seguimiento de 15 minutos al inicio de cada semana de trabajo, en el horario acordado por el grupo.  Cada persona dirá qué ha avanzado, qué hará a continuación y si tiene algún bloqueo.  Quien no pueda asistir actualizará esos puntos en ClickUp antes de la reunión.  |
+| Scrum Meeting | Haremos una reunión diaria de seguimiento de 15 minutos en el horario acordado por el grupo. Cada persona dirá qué ha avanzado, qué hará a continuación y si tiene algún bloqueo. Quien no pueda asistir actualizará esos puntos en ClickUp antes de la reunión. |
 | Asignación y revisión | Cada tarea activa tendrá una persona responsable, una fecha prevista y criterios claros para considerarla terminada. Antes de integrar cambios importantes, otra persona revisará que cumplan esos criterios.  Los cambios relacionados con permisos, datos sensibles o anonimización siempre tendrán una segunda revisión.  |
 | Bloqueos y solicitud de ayuda | Si un bloqueo impide avanzar, la persona responsable lo comunicará en ClickUp y avisará al equipo por el chat.  Si no se resuelve antes de la siguiente sesión de trabajo o en un día hábil, el Scrum Master ayudará a encontrar una solución o a identificar la dependencia pendiente.  |
 | Desacuerdos técnicos | Las personas implicadas expondrán brevemente las opciones y sus consecuencias.  El equipo acordará la solución; si afecta a la arquitectura, la privacidad o el alcance, se registrarán en ClickUp la decisión y su motivo.  |
