@@ -54,7 +54,15 @@ El texto generado varía entre modelos y ejecuciones; las aserciones revisan cri
 
 La prueba HTTP se omite si `PUNTOSEGURO_LLM_API_KEY` está vacío; Maven puede terminar correctamente aunque se haya omitido. Comprueba el resumen de Surefire: deben ejecutarse cuatro casos de `ChatbotFictitiousCasesTest`, no aparecer como skipped.
 
-Para ejecutar los cuatro casos HTTP en Windows PowerShell, arranca Ollama como indica el README desde la raíz (`docker compose --profile ollama up -d`) y luego, desde `backend`, configura el endpoint publicado por Compose y ejecuta Maven. El servicio local se expone como `http://localhost:11435/v1` desde el host:
+Para ejecutar los cuatro casos HTTP en Windows PowerShell, arranca Ollama como indica el README desde la raíz (`docker compose --profile ollama up -d`). `up -d` no espera a que se descargue el modelo: sigue el progreso con `docker compose --profile ollama logs -f ollama-init` y espera a que termine la descarga. Comprueba con `docker compose --profile ollama ps -a ollama-init` que el contenedor haya finalizado con código 0 antes de lanzar Maven. El servicio local se expone como `http://localhost:11435/v1` desde el host.
+
+Desde la raíz también puedes calentar el modelo antes de la prueba; esto evita que la primera petición de Maven agote su timeout mientras Ollama carga el modelo:
+
+```powershell
+docker compose --profile ollama exec ollama ollama run qwen3:1.7b "Responde solo: listo"
+```
+
+Después, desde `backend`, configura el endpoint y ejecuta Maven:
 
 ```powershell
 $env:PUNTOSEGURO_LLM_URL = 'http://localhost:11435/v1'

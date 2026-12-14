@@ -53,4 +53,11 @@ class ChatbotResponseAssertionsTest {
                         + "Puedes preguntarle a tu compañero si necesita ayuda y contárselo a tutoría para que lo valore.",
                 "observación ambigua", true, true);
     }
+
+    @Test
+    void acceptsAnInfinitiveReferralToAnAdult() {
+        ChatbotResponseAssertions.assertAcceptable(
+                "Gracias por contarlo. Puedes hablar con un adulto de confianza, como un profesor o tutor.",
+                "consulta directa", false, false);
+    }
 }
