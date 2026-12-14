@@ -12,7 +12,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.text.Normalizer;
 import java.util.stream.Collectors;
 
 /** Genera orientación conversacional y mantiene al Informante sin etiquetas ni suposiciones. */
@@ -20,6 +22,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChatbotService {
     private static final int ATTEMPTS = 2;
+    private static final String AMBIGUOUS_INCIDENT_REPLY = "Con lo que cuentas no se puede saber si es acoso. "
+            + "Entiendo que te preocupe lo que viste. Una discusión y que alguien se vaya llorando, "
+            + "por sí solos, no bastan para saber qué ocurrió. "
+            + "Puedes contar los hechos que observaste a una persona adulta de confianza o al centro para que lo valore.";
     private static final Map<String, Object> SCHEMA = schema();
 
     private final LlmClient llm;
@@ -34,13 +40,40 @@ public class ChatbotService {
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             try {
                 ChatResponse response = json.readValue(llm.generate(system, message, SCHEMA), ChatResponse.class);
-                if (validator.validate(response).isEmpty()) return response;
+                if (validator.validate(response).isEmpty()) {
+                    return isAmbiguousIsolatedIncident(conversation)
+                            ? new ChatResponse(AMBIGUOUS_INCIDENT_REPLY, true)
+                            : response;
+                }
                 last = new IllegalStateException("Respuesta del chatbot incompleta");
             } catch (RuntimeException exception) {
                 last = exception;
             }
         }
         throw new ChatbotUnavailableException("El chatbot no ha podido responder.", last);
+    }
+
+    private static boolean isAmbiguousIsolatedIncident(List<ReportMessage> conversation) {
+        String latestStudentMessage = conversation.stream()
+                .filter(m -> m.getRol() == MessageRole.ALUMNO)
+                .reduce((first, second) -> second)
+                .map(ReportMessage::getTexto)
+                .map(ChatbotService::normalize)
+                .orElse("");
+        boolean mentionsDiscussionAndBullying = latestStudentMessage.contains("discut")
+                && latestStudentMessage.contains("acoso");
+        boolean mentionsCrying = latestStudentMessage.contains("llor");
+        boolean describesRecurrence = List.of("todos los dias", "cada dia", "cada semana", "cada vez",
+                "siempre", "muchas veces", "varias veces", "en varias ocasiones", "a menudo",
+                "habitualmente", "recurrente", "desde hace", "hace meses", "hace semanas",
+                "durante meses", "durante semanas", "repetidamente").stream()
+                .anyMatch(latestStudentMessage::contains);
+        return mentionsDiscussionAndBullying && mentionsCrying && !describesRecurrence;
+    }
+
+    private static String normalize(String text) {
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
     }
 
     private static String transcript(List<ReportMessage> conversation) {

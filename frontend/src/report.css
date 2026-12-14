@@ -10,6 +10,8 @@
 .chat-author{font-size:11px;font-weight:700;color:#6d8b7e}
 .chat-form{border-top:1px solid #edf1ec;padding-top:20px;margin-top:8px}
 .chat-form textarea{min-height:88px}
+.alert-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:18px}
+.alert-filters label{margin:0}
 .alert-list{display:grid;gap:12px}
 .alert-card{background:#f7faf6;border:1px solid #e6eee6;border-left:4px solid #8eb79f;border-radius:10px;padding:16px}
 .alert-card.urgency-preocupante{border-left-color:#d5a74f}
