@@ -44,7 +44,28 @@ function App() {
     } catch (err) { setError(err.message || 'No se ha podido conectar.'); }
     finally { setBusy(false); }
   }
-  if (session && user) return <div className="layout"><header><div className="brand"><span className="mark">✦</span><span>PuntoSeguro</span></div><div className="header-user">{user.nombre}<button className="link-button" onClick={logout}>Cerrar sesión</button></div></header><nav className="app-nav" aria-label="Navegación principal"><button className={tab==='students'?'active':''} onClick={()=>{setStudentFromAlert(null);setTab('students');}}>Estudiantes</button>{user.role === 'ESTUDIANTE' && <button className={tab==='chat'?'active':''} onClick={()=>setTab('chat')}>Chat de apoyo</button>}{['CENTRO','PROFESOR'].includes(user.role) && <button className={tab==='alerts'?'active':''} onClick={()=>setTab('alerts')}>Alertas</button>}<button className={tab==='profile'?'active':''} onClick={()=>setTab('profile')}>Mi perfil</button></nav>{tab==='students'?<StudentData token={session} role={user.role} userId={user.id} initialStudentId={studentFromAlert}/>:tab==='chat'?<ReportChat token={session}/>:tab==='alerts'?<Alerts token={session} onOpenStudent={id=>{setStudentFromAlert(id);setTab('students');}}/>:<div className="profile-page"><section className="panel"><span className="eyebrow">TU CUENTA</span><h1>Mi perfil</h1><div className="profile"><div className="avatar">{user.nombre.charAt(0).toUpperCase()}</div><div><strong>{user.nombre}</strong><span>{user.email}</span></div><span className="badge">{roleLabels[user.role]}</span></div></section></div>}<footer>© PuntoSeguro <span>·</span> Cuidarnos es cosa de todos</footer></div>;
+  if (session && user) {
+    const isStudent = user.role === 'ESTUDIANTE';
+    const tabs = isStudent ? [['chat', 'Chat de apoyo']] : [['students', 'Estudiantes']];
+    if (['CENTRO', 'PROFESOR'].includes(user.role)) tabs.push(['alerts', 'Alertas']);
+    tabs.push(['profile', 'Mi perfil']);
+    const activeTab = tabs.some(([id]) => id === tab) ? tab : tabs[0][0];
+
+    return <div className="layout">
+      <header><div className="brand"><span className="mark">✦</span><span>PuntoSeguro</span></div><div className="header-user">{user.nombre}<button className="link-button" onClick={logout}>Cerrar sesión</button></div></header>
+      <nav className="app-nav" aria-label="Navegación principal">
+        {tabs.map(([id, label]) => <button key={id} className={activeTab === id ? 'active' : ''} onClick={() => {
+          if (id === 'students') setStudentFromAlert(null);
+          setTab(id);
+        }}>{label}</button>)}
+      </nav>
+      {activeTab === 'students' && <StudentData token={session} role={user.role} userId={user.id} initialStudentId={studentFromAlert}/>}
+      {activeTab === 'chat' && <ReportChat token={session}/>}
+      {activeTab === 'alerts' && <Alerts token={session} onOpenStudent={id => { setStudentFromAlert(id); setTab('students'); }}/>}
+      {activeTab === 'profile' && <div className="profile-page"><section className="panel"><span className="eyebrow">TU CUENTA</span><h1>Mi perfil</h1><div className="profile"><div className="avatar">{user.nombre.charAt(0).toUpperCase()}</div><div><strong>{user.nombre}</strong><span>{user.email}</span></div><span className="badge">{roleLabels[user.role]}</span></div></section></div>}
+      <footer>© PuntoSeguro <span>·</span> Cuidarnos es cosa de todos</footer>
+    </div>;
+  }
   return <div className="layout"><header><div className="brand"><span className="mark">✦</span><span>PuntoSeguro</span></div><span className="header-note">Un espacio para cuidarnos</span></header>
     <main><div className="intro"><span className="eyebrow">BIENVENIDO A PUNTOSEGURO</span><h1>Un lugar seguro<br/><em>empieza aquí.</em></h1><p>Un espacio para acompañar, escuchar y construir una comunidad educativa más segura.</p><div className="intro-footer"><span className="dot"/> Juntos, paso a paso</div></div>
     <section className="card" aria-label="Acceso a PuntoSeguro">{session ? user ? <><div className="card-head"><span className="eyebrow">TU CUENTA</span><h2>Hola, {user.nombre}</h2><p>Tu sesión está activa.</p></div><div className="profile"><div className="avatar">{user.nombre.charAt(0).toUpperCase()}</div><div><strong>{user.nombre}</strong><span>{user.email}</span></div><span className="badge">{roleLabels[user.role]}</span></div><button className="secondary full" onClick={logout}>Cerrar sesión</button></> : <p role="status">Cargando tu cuenta…</p> : <><div className="tabs"><button className={mode === 'login' ? 'active' : ''} onClick={() => changeMode('login')}>Iniciar sesión</button><button className={mode === 'register' ? 'active' : ''} onClick={() => changeMode('register')}>Crear cuenta</button></div><div className="card-head"><h2>{mode === 'login' ? 'Nos alegra verte' : 'Crea tu cuenta'}</h2><p>{mode === 'login' ? 'Accede a tu espacio personal.' : 'El registro crea una cuenta de estudiante.'}</p></div>
