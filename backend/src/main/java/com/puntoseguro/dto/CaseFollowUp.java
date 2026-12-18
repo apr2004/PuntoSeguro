@@ -3,6 +3,7 @@ package com.puntoseguro.dto;
 import com.puntoseguro.entity.CaseMeasure.Kind;
 import com.puntoseguro.entity.CaseMeasure.Outcome;
 import com.puntoseguro.entity.CaseMeasure.Status;
+import com.puntoseguro.entity.RecommendationDecision.Decision;
 import com.puntoseguro.entity.enums.HarassmentType;
 import com.puntoseguro.entity.enums.Recurrence;
 import jakarta.validation.constraints.*;
@@ -94,5 +95,45 @@ public final class CaseFollowUp {
         private Kind medidaAplicada;
         private List<String> coincidencias;
         private List<Outcome> resultadosObservados;
+    }
+
+    /** Recomendación de actuación: redactada por el LLM o, si no está disponible, solo los Precedentes agregados. */
+    @Getter
+    @AllArgsConstructor
+    public static class Advice {
+        private boolean generadaPorIa;
+        private String resumen;
+        private List<AdviceItem> recomendaciones;
+        private List<Precedent> precedentes;
+        private List<String> pautasGenerales;
+    }
+
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    @lombok.NoArgsConstructor
+    public static class AdviceItem {
+        @NotNull private Kind medida;
+        @NotBlank @Size(max = 600) private String motivo;
+    }
+
+    @Getter
+    @Setter
+    public static class DecisionRequest {
+        @NotNull private Kind medida;
+        @NotNull private Decision decision;
+        @NotBlank @Size(max = 2000) private String observacion;
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class DecisionResponse {
+        private Integer id;
+        private Kind medida;
+        private Decision decision;
+        private String observacion;
+        private Integer medidaRegistradaId;
+        private AuthorResponse autor;
+        private Instant fecha;
     }
 }

@@ -22,6 +22,7 @@ public interface CaseMeasureRepository extends JpaRepository<CaseMeasure, Intege
     }
 
     // Solo se proyectan categorías y resultados agregados. Cada grupo exige tres alumnos distintos.
+    // Primero las Medidas que coinciden en más factores y las que más resultados favorables tuvieron.
     @Query(value = """
             SELECT m.tipo,
                    (:reiteracion <> 'DESCONOCIDO' AND c.reiteracion = :reiteracion) AS coincide,
@@ -35,7 +36,7 @@ public interface CaseMeasureRepository extends JpaRepository<CaseMeasure, Intege
                   AND c.id < :caseId AND m.fecha_aplicacion IS NOT NULL AND m.estado <> 'PENDIENTE'
             GROUP BY m.tipo, coincide
             HAVING count(DISTINCT c.id_alumno) >= 3
-            ORDER BY coincide DESC, total DESC, m.tipo
+            ORDER BY coincide DESC, favorables DESC, total DESC, m.tipo
             LIMIT 6
             """, nativeQuery = true)
     List<PrecedentGroup> findPrecedents(String tipo, String reiteracion, Integer studentId, Integer caseId);

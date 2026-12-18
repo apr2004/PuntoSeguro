@@ -5,6 +5,7 @@ import com.puntoseguro.dto.CaseFollowUp.*;
 import com.puntoseguro.entity.CaseMeasure;
 import com.puntoseguro.entity.CaseMeasureHistory;
 import com.puntoseguro.entity.ConfirmedCase;
+import com.puntoseguro.entity.RecommendationDecision;
 import com.puntoseguro.entity.UserEntity;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +24,11 @@ public class CaseFollowUpMapper {
     public HistoryResponse toHistory(CaseMeasureHistory item) {
         return new HistoryResponse(item.getVersion(), item.getKind(), item.getDescription(), item.getStatus(),
                 item.getOutcome(), author(item.getEditor()), item.getEditedAt(), item.getAppliedAt(), author(item.getAppliedBy()));
+    }
+
+    public DecisionResponse toDecision(RecommendationDecision item) {
+        return new DecisionResponse(item.getId(), item.getKind(), item.getDecision(), item.getObservation(),
+                item.getMeasure() == null ? null : item.getMeasure().getId(), author(item.getAuthor()), item.getDecidedAt());
     }
 
     private AuthorResponse author(UserEntity user) {

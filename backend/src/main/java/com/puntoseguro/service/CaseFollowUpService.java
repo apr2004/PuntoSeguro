@@ -7,11 +7,14 @@ import com.puntoseguro.entity.CaseMeasure.Outcome;
 import com.puntoseguro.entity.CaseMeasure.Status;
 import com.puntoseguro.entity.CaseMeasureHistory;
 import com.puntoseguro.entity.ConfirmedCase;
+import com.puntoseguro.entity.RecommendationDecision;
+import com.puntoseguro.entity.RecommendationDecision.Decision;
 import com.puntoseguro.entity.UserEntity;
 import com.puntoseguro.mapper.CaseFollowUpMapper;
 import com.puntoseguro.repository.CaseMeasureHistoryRepository;
 import com.puntoseguro.repository.CaseMeasureRepository;
 import com.puntoseguro.repository.ConfirmedCaseRepository;
+import com.puntoseguro.repository.RecommendationDecisionRepository;
 import com.puntoseguro.repository.StudentRepository;
 import com.puntoseguro.security.PuntoSeguroPrincipal;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +43,7 @@ public class CaseFollowUpService {
     private final ConfirmedCaseRepository cases;
     private final CaseMeasureRepository measures;
     private final CaseMeasureHistoryRepository history;
+    private final RecommendationDecisionRepository decisions;
     private final CaseFollowUpMapper mapper;
 
     @Transactional(readOnly = true)
@@ -117,6 +121,47 @@ public class CaseFollowUpService {
         var precedents = measures.findPrecedents(item.getType().name(), item.getRecurrence().name(), studentId, caseId)
                 .stream().map(this::precedent).toList();
         return new Recommendations(precedents, precedents.isEmpty() ? GENERAL_GUIDANCE : List.of());
+    }
+
+    @Transactional(readOnly = true)
+    public List<DecisionResponse> listDecisions(Integer studentId, Integer caseId, PuntoSeguroPrincipal principal) {
+        requireCase(studentId, caseId, principal);
+        return decisions.findByConfirmedCaseIdOrderByIdDesc(caseId).stream().map(mapper::toDecision).toList();
+    }
+
+    /**
+     * Registra si se aplica o se descarta una Medida recomendada. Una Medida aplicada queda registrada
+     * en el caso; cuando tenga resultado, el caso (si es reutilizable) la aporta como Precedente.
+     */
+    public DecisionResponse decide(Integer studentId, Integer caseId, DecisionRequest request,
+                                   PuntoSeguroPrincipal principal) {
+        var item = requireCase(studentId, caseId, principal);
+        boolean recommended = recommendations(studentId, caseId, principal).getPrecedentes().stream()
+                .anyMatch(precedent -> precedent.getMedidaAplicada() == request.getMedida());
+        if (!recommended) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Esa medida no figura entre las recomendadas para este caso.");
+        }
+        if (decisions.existsByConfirmedCaseIdAndKind(caseId, request.getMedida())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya se registró una decisión sobre esa medida.");
+        }
+
+        var decision = new RecommendationDecision();
+        decision.setConfirmedCase(item);
+        decision.setKind(request.getMedida());
+        decision.setDecision(request.getDecision());
+        decision.setObservation(request.getObservacion().strip());
+        decision.setAuthor(access.current(principal));
+        decision.setDecidedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        if (request.getDecision() == Decision.APLICADA) {
+            var measure = new MeasureRequest();
+            measure.setTipo(request.getMedida());
+            measure.setDescripcion(request.getObservacion());
+            measure.setEstado(Status.EN_SEGUIMIENTO);
+            measure.setResultado(Outcome.DESCONOCIDO);
+            var created = createMeasure(studentId, caseId, measure, principal);
+            decision.setMeasure(measures.getReferenceById(created.getId()));
+        }
+        return mapper.toDecision(decisions.save(decision));
     }
 
     private Precedent precedent(CaseMeasureRepository.PrecedentGroup group) {

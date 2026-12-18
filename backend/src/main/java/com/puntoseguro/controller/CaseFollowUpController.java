@@ -3,6 +3,7 @@ package com.puntoseguro.controller;
 import com.puntoseguro.dto.CaseFollowUp.*;
 import com.puntoseguro.security.PuntoSeguroPrincipal;
 import com.puntoseguro.service.CaseFollowUpService;
+import com.puntoseguro.service.RecommendationAdviceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -24,6 +25,7 @@ import java.util.List;
 @ApiResponse(responseCode = "404", description = "Recurso no encontrado en ese seguimiento")
 public class CaseFollowUpController {
     private final CaseFollowUpService followUp;
+    private final RecommendationAdviceService advice;
 
     @GetMapping
     @Operation(summary = "Listar casos confirmados del estudiante")
@@ -78,5 +80,31 @@ public class CaseFollowUpController {
     public Recommendations recommendations(@PathVariable Integer sid, @PathVariable Integer cid,
                                             @AuthenticationPrincipal PuntoSeguroPrincipal principal) {
         return followUp.recommendations(sid, cid, principal);
+    }
+
+    @PostMapping("/{cid}/recommendations/advice")
+    @Operation(summary = "Redactar con IA una recomendación de actuación a partir de Precedentes agregados",
+            description = "Si el LLM no está disponible, devuelve generadaPorIa=false con los Precedentes agregados.")
+    public Advice advice(@PathVariable Integer sid, @PathVariable Integer cid,
+                         @AuthenticationPrincipal PuntoSeguroPrincipal principal) {
+        return advice.advise(sid, cid, principal);
+    }
+
+    @GetMapping("/{cid}/recommendations/decisions")
+    @Operation(summary = "Listar las decisiones sobre las medidas recomendadas")
+    public List<DecisionResponse> decisions(@PathVariable Integer sid, @PathVariable Integer cid,
+                                            @AuthenticationPrincipal PuntoSeguroPrincipal principal) {
+        return followUp.listDecisions(sid, cid, principal);
+    }
+
+    @PostMapping("/{cid}/recommendations/decisions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Marcar una medida recomendada como aplicada o descartada",
+            description = "Una medida aplicada se registra como Medida del caso en seguimiento.")
+    @ApiResponse(responseCode = "409", description = "Ya existe una decisión sobre esa medida")
+    public DecisionResponse decide(@PathVariable Integer sid, @PathVariable Integer cid,
+                                   @Valid @RequestBody DecisionRequest request,
+                                   @AuthenticationPrincipal PuntoSeguroPrincipal principal) {
+        return followUp.decide(sid, cid, request, principal);
     }
 }
