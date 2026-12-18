@@ -36,4 +36,4 @@ ClickUp mostró los cuatro elementos del sprint en estado **Sprint Backlog**; la
 
 ## Actualización del 18/12/2026
 
-Se han alineado los estados de ClickUp y GitHub con la evidencia de este registro. HU01, HU02 y HU06 pasan a *en revisión* y HU05 a *en curso*. Se reabren #8 y #14, que estaban cerradas sin aceptación registrada. Ninguna historia del sprint se declara aceptada. Detalle en [alineacion-backlog-2026-12-18.md](alineacion-backlog-2026-12-18.md).
+Se han alineado los estados de ClickUp y GitHub con la evidencia de este registro. HU01, HU02 y HU06 pasan a *en revisión* y HU05 a *en curso*. Se reabren #8 y #14, que estaban cerradas sin aceptación registrada. Ninguna historia del sprint se declara aceptada. Detalle en [alineacion-backlog-2026-12-18.md](alineacion-backlog-2026-12-18.md). El 18/12/2026 el Product Owner aceptó HU01, HU02, HU05 y HU06 ([registro de aceptación](aceptacion-po-2026-12-18.md)).

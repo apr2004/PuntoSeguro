@@ -48,6 +48,5 @@ ClickUp sigue siendo la fuente del Product Backlog y de los criterios de aceptac
 
 ## Pendiente
 
-- Aceptar en Sprint Review, con demo y datos ficticios, las historias *en revisión*, y cerrar sus issues.
-- HU05: repetir la evaluación del chatbot con resultado satisfactorio.
+- El Product Owner aceptó el 18/12/2026 todas las historias salvo la HU10 ([registro](aceptacion-po-2026-12-18.md)). La HU05 se corrigió tras su reevaluación (PR #97).
 - HU10: vincular evidencias del historial del alumno al caso (#80 a #83).
