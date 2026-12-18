@@ -1,6 +1,6 @@
 ---
 name: desarrollar-feat
-description: Implementa una funcionalidad nueva del backend de UrbanPulse cuando se pida un contrato o comportamiento nuevo.
+description: Implementa una funcionalidad nueva del backend de PuntoSeguro cuando se pida un contrato o comportamiento nuevo.
 ---
 
 # Nueva funcionalidad del backend

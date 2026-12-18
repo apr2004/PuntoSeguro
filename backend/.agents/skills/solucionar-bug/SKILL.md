@@ -1,6 +1,6 @@
 ---
 name: solucionar-bug
-description: Diagnostica y corrige un bug reproducible del backend de UrbanPulse; añade cobertura de regresión cuando sea viable.
+description: Diagnostica y corrige un bug reproducible del backend de PuntoSeguro; añade cobertura de regresión cuando sea viable.
 ---
 
 # Corregir un bug del backend

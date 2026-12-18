@@ -13,7 +13,21 @@ La web estará en http://localhost:3000, la API en http://localhost:8080 y Postg
 
 Flyway crea el esquema al arrancar el backend a partir de `backend/src/main/resources/db/migration/V1__create_initial_schema.sql`, basado en `database/schema.sql`. Los datos ficticios de `database/datos_prueba.sql` son opcionales y no se cargan automáticamente. El esquema original contiene sentencias DROP: no lo ejecutes sobre una base con datos que quieras conservar. Para cambios futuros, añade migraciones Flyway nuevas.
 
-El backend sigue la arquitectura Spring Boot de UrbanPulse y el frontend es React web con Vite. Las carpetas `.agents` se han copiado de UrbanPulse; algunas skills conservan referencias a su stack original y deben interpretarse para este proyecto. Esta estructura no implementa todavía la issue 2.
+El backend sigue la arquitectura Spring Boot de UrbanPulse y el frontend es React web con Vite. Las carpetas `.agents` proceden de UrbanPulse. Su nombre de proyecto ya es PuntoSeguro, pero algunas indicaciones conservan el stack original (la skill de frontend describe Expo y React Native) y deben interpretarse para este proyecto.
+
+## Gestión del proyecto y trazabilidad
+
+El equipo trabaja con Scrum (roles, eventos y Definition of Done en [`docs/Práctica 6 - Transformación en proyecto ágil .md`](docs/Práctica%206%20-%20Transformación%20en%20proyecto%20ágil%20.md)). Cada requisito se puede seguir así:
+
+**ConOps → historia de usuario → issue → PR → pruebas**
+
+- **Requisitos:** [`docs/documento-conops.md`](docs/documento-conops.md), con la priorización MoSCoW.
+- **Product Backlog:** ClickUp, con los criterios de aceptación en el checklist de cada historia. GitHub Issues replica las historias con trabajo empezado (etiqueta `historia-de-usuario`) y sus tareas como sub-issues (etiqueta `tarea`).
+- **Sprints y cambios de prioridad:** [`docs/sprints/`](docs/sprints/).
+- **Decisiones de diseño:** [`docs/adr/`](docs/adr/).
+- **Vocabulario del dominio:** [`GLOSSARY.md`](GLOSSARY.md).
+- **Evaluaciones con casos ficticios:** [`docs/pruebas/`](docs/pruebas/).
+- **Métricas:** [`docs/control-planificacion-metricas-kpis.md`](docs/control-planificacion-metricas-kpis.md).
 
 ## Autenticación en desarrollo
 
