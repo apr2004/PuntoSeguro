@@ -64,3 +64,7 @@ _Avoid_: Caso antiguo, caso similar, antecedente
 **Recomendación de actuación**:
 Propuesta orientativa de Medidas que recibe el personal autorizado del centro para un Caso confirmado, basada en el contexto del alumno y en los Precedentes comparables. Sin Precedentes comparables, se limita a pautas generales. Nunca aplica una Medida ni sustituye la decisión del centro.
 _Avoid_: Pauta de actuación (es la orientación que reciben alumnado y docentes ante una situación), diagnóstico
+
+**Repositorio reutilizable**:
+Conjunto de Precedentes, siempre agregados y sin nada que permita reconocer a las personas, que el sistema usa para orientar casos posteriores. Es distinto del expediente del centro, que sí identifica al alumno.
+_Avoid_: Base de casos, historial (cuando se habla de lo que se reutiliza)

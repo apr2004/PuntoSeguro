@@ -4,7 +4,7 @@ Para que las Recomendaciones de actuación (HU12) aprovechen los casos anteriore
 
 ## Considered Options
 
-- **Pasar el texto libre tras un paso de anonimización** (quitar nombres, cursos, fechas y lugares). Daría recomendaciones más ricas, pero un nombre o un detalle reconocible que se escape del filtro ya no se puede recuperar. Si se quisiera, dependería de la HU04, que sigue pendiente.
+- **Pasar el texto libre tras un paso de anonimización** (quitar nombres, cursos, fechas y lugares). Daría recomendaciones más ricas, pero un nombre o un detalle reconocible que se escape del filtro ya no se puede recuperar. Las reglas de anonimización de la HU04 están en el [ADR-0003](0003-anonimizacion-por-disociacion-en-la-reutilizacion.md).
 
 ## Consequences
 

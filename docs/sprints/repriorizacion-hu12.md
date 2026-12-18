@@ -4,7 +4,7 @@
 
 ## Qué cambia
 
-La HU12 ([ClickUp](https://app.clickup.com/t/869fc76kq), [#60](https://github.com/apr2004/PuntoSeguro/issues/60)) pasa de *pendiente / backlog* con prioridad alta a *sprint backlog* con prioridad urgente, y entra en el siguiente sprint.
+La HU12 ([ClickUp](https://app.clickup.com/t/869fc76kq), [#60](https://github.com/apr2004/PuntoSeguro/issues/60)) pasa de *pendiente / backlog* con prioridad alta a *sprint backlog* con prioridad urgente. El equipo mantiene todo el backlog en una única lista de ClickUp, «Sprint 1 (5/10 - 18/10)», y el estado indica qué se está trabajando; la HU12 sigue en esa lista.
 
 No es un requisito nuevo. El ConOps ya lo recoge:
 - el objetivo «obtener orientación basada en información de casos anteriores» (§4.3);
@@ -24,7 +24,7 @@ Es la diferencia más visible entre el producto y el ConOps. Por eso se adelanta
 
 ## Decisiones asociadas
 
-- **Privacidad:** al LLM solo le llegan datos agregados de los Precedentes, nunca texto libre, fechas ni identificadores ([ADR-0002](../adr/0002-precedentes-agregados-sin-texto-libre.md)). Por eso la HU12 no depende de la HU04 (anonimización). La HU04 sigue siendo Must Have por el almacenamiento de expedientes y sigue en el backlog.
+- **Privacidad:** al LLM solo le llegan datos agregados de los Precedentes, nunca texto libre, fechas ni identificadores ([ADR-0002](../adr/0002-precedentes-agregados-sin-texto-libre.md)). La HU04 (anonimización, #92) se trabaja junto a la HU12: sus reglas quedan en el [ADR-0003](../adr/0003-anonimizacion-por-disociacion-en-la-reutilizacion.md), que también precisa el requisito Must Have de anonimización del ConOps.
 - **Vocabulario:** se añaden al [glosario](../../GLOSSARY.md) los términos *Medida*, *Precedente* y *Recomendación de actuación*.
 - **Criterios de aceptación:** los del checklist de la HU12 en ClickUp, sin cambios. La issue #60 los copia.
 
@@ -43,7 +43,6 @@ En ClickUp, *en revisión* significa «implementada, pendiente de aceptación en
 
 La PR #56 indicaba `Closes #17` (HU05), pero también incluía trabajo de HU03 (#68), HU10 (#77, parcial), HU12 y HU13 (#73). Se ha dejado constancia en #17 y ese trabajo tiene ahora su issue en GitHub.
 
-## Pendiente de acordar en Sprint Planning
+## Pendiente
 
-- Qué elementos salen o se retrasan para hacer sitio a la HU12.
-- Fechas y objetivo del sprint en que entra.
+- Aceptación de la HU12 y la HU04 en Sprint Review, con una demo con datos ficticios.
