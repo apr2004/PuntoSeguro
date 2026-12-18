@@ -35,11 +35,13 @@ Es la diferencia más visible entre el producto y el ConOps. Por eso se adelanta
 | Buscar y comparar con casos confirmados anonimizados | #61 | en revisión | Implementada en la PR #56 |
 | Explicar los factores de coincidencia y los resultados conocidos | #62 | en revisión | Implementada en la PR #56 |
 | Preparar la respuesta cuando no hay precedentes adecuados | #63 | en revisión | Implementada en la PR #56 |
-| Redactar con el LLM la recomendación a partir de los Precedentes y del contexto del alumno | #64 | sprint backlog | Nueva |
-| Probar con casos ficticios que la recomendación no revela identidades y solo usa Precedentes | #65 | sprint backlog | Nueva |
-| Permitir marcar una recomendación como aplicada o descartada con una observación | #66 | sprint backlog | Nueva |
+| Redactar con el LLM la recomendación a partir de los Precedentes y del contexto del alumno | #64 | en revisión | Implementada en la PR #67 |
+| Probar con casos ficticios que la recomendación no revela identidades y solo usa Precedentes | #65 | en revisión | Implementada en la PR #67; evaluación en `docs/pruebas/HU12-recomendaciones-casos-ficticios.md` |
+| Permitir marcar una recomendación como aplicada o descartada con una observación | #66 | en revisión | Implementada en la PR #67 |
 
-Las tareas implementadas en la PR #56 quedan pendientes de aceptación en la Sprint Review. Esa PR indicaba `Closes #17` (HU05), pero también incluía trabajo de HU03, HU10, HU12 y HU13. Se ha dejado constancia en #17.
+En ClickUp, *en revisión* significa «implementada, pendiente de aceptación en Sprint Review». La HU12 sigue *en curso* hasta que se acepte.
+
+La PR #56 indicaba `Closes #17` (HU05), pero también incluía trabajo de HU03 (#68), HU10 (#77, parcial), HU12 y HU13 (#73). Se ha dejado constancia en #17 y ese trabajo tiene ahora su issue en GitHub.
 
 ## Pendiente de acordar en Sprint Planning
 
