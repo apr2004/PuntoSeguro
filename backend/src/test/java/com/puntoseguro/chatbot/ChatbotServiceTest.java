@@ -50,6 +50,7 @@ class ChatbotServiceTest {
         assertTrue(response.getRespuesta().startsWith("Con lo que cuentas no se puede saber si es acoso"));
         assertTrue(response.getRespuesta().contains("Entiendo que te preocupe lo que viste"));
         assertTrue(response.getRespuesta().contains("Una discusión y que alguien se vaya llorando"));
+        assertTrue(response.getRespuesta().contains("preguntarle cómo está y escucharle"), "Paso concreto para apoyar a la otra persona");
         assertTrue(response.getRespuesta().contains("no bastan para saber qué ocurrió"));
     }
 
