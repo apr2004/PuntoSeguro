@@ -1,0 +1,47 @@
+# Cambio de prioridad: HU12 — Recomendaciones de actuación
+
+**Fecha:** 18/12/2026 · **Decide:** Product Owner · **Procedimiento:** «Cambios de requisito» del acuerdo de trabajo (Práctica 6)
+
+## Qué cambia
+
+La HU12 ([ClickUp](https://app.clickup.com/t/869fc76kq), [#60](https://github.com/apr2004/PuntoSeguro/issues/60)) pasa de *pendiente / backlog* con prioridad alta a *sprint backlog* con prioridad urgente, y entra en el siguiente sprint.
+
+No es un requisito nuevo. El ConOps ya lo recoge:
+- el objetivo «obtener orientación basada en información de casos anteriores» (§4.3);
+- el «motor basado en el feedback y correspondencia de casos» (§5.1);
+- el ejemplo de trazabilidad «Anonimización de casos» de la Práctica 6.
+
+Lo que cambia es su prioridad. En la priorización MoSCoW del ConOps (§5.2) se promueven de **Should Have** a **Must Have** el «Motor de contraste y recomendación por casos análogos» y la «Explicación al recomendar una medida», que son los requisitos que cubre la HU12.
+
+## Por qué
+
+El ConOps plantea que el sistema mejore con el uso apoyándose en los casos ya confirmados y resueltos por el centro. Hoy eso no ocurre:
+
+- La PR #56 implementó la búsqueda de Precedentes. Agrupa las Medidas de Casos confirmados reutilizables por tipo de acoso y Reiteración, con un mínimo de tres alumnos por grupo. Pero es una estadística que el LLM no usa.
+- No se puede marcar una recomendación como aplicada o descartada, así que el resultado de lo que se hace no vuelve al sistema.
+
+Es la diferencia más visible entre el producto y el ConOps. Por eso se adelanta frente al resto del backlog pendiente.
+
+## Decisiones asociadas
+
+- **Privacidad:** al LLM solo le llegan datos agregados de los Precedentes, nunca texto libre, fechas ni identificadores ([ADR-0002](../adr/0002-precedentes-agregados-sin-texto-libre.md)). Por eso la HU12 no depende de la HU04 (anonimización). La HU04 sigue siendo Must Have por el almacenamiento de expedientes y sigue en el backlog.
+- **Vocabulario:** se añaden al [glosario](../../GLOSSARY.md) los términos *Medida*, *Precedente* y *Recomendación de actuación*.
+- **Criterios de aceptación:** los del checklist de la HU12 en ClickUp, sin cambios. La issue #60 los copia.
+
+## Estado de las tareas
+
+| Tarea | GitHub | ClickUp | Estado |
+|---|---|---|---|
+| Buscar y comparar con casos confirmados anonimizados | #61 | en revisión | Implementada en la PR #56 |
+| Explicar los factores de coincidencia y los resultados conocidos | #62 | en revisión | Implementada en la PR #56 |
+| Preparar la respuesta cuando no hay precedentes adecuados | #63 | en revisión | Implementada en la PR #56 |
+| Redactar con el LLM la recomendación a partir de los Precedentes y del contexto del alumno | #64 | sprint backlog | Nueva |
+| Probar con casos ficticios que la recomendación no revela identidades y solo usa Precedentes | #65 | sprint backlog | Nueva |
+| Permitir marcar una recomendación como aplicada o descartada con una observación | #66 | sprint backlog | Nueva |
+
+Las tareas implementadas en la PR #56 quedan pendientes de aceptación en la Sprint Review. Esa PR indicaba `Closes #17` (HU05), pero también incluía trabajo de HU03, HU10, HU12 y HU13. Se ha dejado constancia en #17.
+
+## Pendiente de acordar en Sprint Planning
+
+- Qué elementos salen o se retrasan para hacer sitio a la HU12.
+- Fechas y objetivo del sprint en que entra.

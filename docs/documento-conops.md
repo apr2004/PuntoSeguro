@@ -99,11 +99,11 @@ El sistema se estructurará como una extensión o módulo del sistema Séneca PA
 *   **Detección de emergencias y escalado automático:** Clasificación de mensajes para identificar situaciones de riesgo inminente y alertar de inmediato a los tutores u orientadores del centro.
 *   **Validación y cierre formal de casos por el centro:** Funcionalidad para que el equipo orientador/docente confirme si un caso sospechoso acabó siendo un caso real de acoso/abandono y registre formalmente la incidencia.
 *   **Módulo de anonimización obligatoria:** Protocolo criptográfico y de disociación de identificadores directos e indirectos antes de almacenar cualquier expediente en la base de datos del sistema.
+*   **Motor de contraste y recomendación por casos análogos:** Algoritmo que compare la conversación e indicadores del alumno actual con la base de datos anónima para sugerir a los docentes pautas de intervención que hayan tenido éxito en casos similares. _(Promovido desde Should Have el 18/12/2026; ver `docs/sprints/repriorizacion-hu12.md`.)_
+*   **Explicación al recomendar una medida:** Explicar a los docentes el por qué es recomendable una medida concreta según tasas de éxito anteriores en un caso similar. _(Promovido desde Should Have el 18/12/2026; ver `docs/sprints/repriorizacion-hu12.md`.)_
 ### 5.2.2. Should Have (Importante, pero no es necesario para el primer lanzamiento)
-*   **Motor de contraste y recomendación por casos análogos:** Algoritmo que compare la conversación e indicadores del alumno actual con la base de datos anónima para sugerir a los docentes pautas de intervención que hayan tenido éxito en casos similares.
 *   **Registro de resoluciones de casos:** Formulario guiado para que los orientadores detallen qué medidas ayudaron a resolver el caso favorablemente.
 *   **Panel de monitorización para el departamento de orientación:** Agrupar consultas para detectar patrones de manera anónima.
-*   **Explicación al recomendar una medida:** Explicar a los docentes el por qué es recomendable una medida concreta según tasas de éxito anteriores en un caso similar.
 ### 5.2.3. Could Have (Sería bueno para el proyecto si tuviéramos tiempo y recursos)
 *   **Soporte multilenguaje en el chat:** Traducción automática integrada para facilitar la comunicación con familias que no hablen español en el entorno PASEN.
 *   **Borradores preparado al iniciar un protocolo:** Borrador estructurado del protocolo oficial de acoso escolar de la Junta de Andalucía a partir de los datos contrastados en el chat, ya listo para la firma del orientador.
