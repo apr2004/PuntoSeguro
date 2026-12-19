@@ -28,12 +28,10 @@ Compose es de desarrollo, activa `dev`, expone PostgreSQL y contiene valores de 
 - ejecutar CI completa, build del frontend, pruebas de permisos y los cuatro escenarios HU05 con modelo identificado;
 - registrar resultados, versión exacta y limitaciones en la release.
 
-CI existente ejecuta Maven en GitHub Actions. No se ha verificado un escaneo automático de secretos, licencias ni imágenes, ni una política completa de soporte de seguridad. El 14/12/2026 la suite backend pasó con PostgreSQL 17/Testcontainers: 59 pruebas, 0 fallos y 10 omitidas. Las pruebas de HU06 (`StudentAccessIntegrationTest`) pasaron; las omitidas fueron las evaluaciones de LLM real, que requieren configuración explícita. No se ejecutó Ollama ni se validó la respuesta final del chatbot tras los últimos cambios. La anterior evaluación HU05 con `qwen3:8b` tardó 6m14s y tuvo dos fallos de tono; usar un proveedor cloud con clave protegida para repetir los cuatro casos ficticios y registrar la salida antes de publicar.
+CI existente ejecuta Maven en GitHub Actions. No se ha verificado un escaneo automático de secretos, licencias ni imágenes, ni una política completa de soporte de seguridad. El 14/12/2026 la suite backend pasó con PostgreSQL 17/Testcontainers: 59 pruebas, 0 fallos y 10 omitidas. Las pruebas de HU06 (`StudentAccessIntegrationTest`) pasaron; las omitidas fueron las evaluaciones de LLM real, que requieren configuración explícita. La evaluación HU05 con `qwen3:8b` tardó 6m14s y tuvo dos fallos de tono. La reevaluación del 18/12/2026 con Groq cumplió los criterios de contenido ([resultados](../pruebas/HU05-chatbot-casos-mock.md)); conviene repetirla sobre la versión candidata y registrar la salida antes de publicar.
 
 ## Bloqueos de publicación
 
 1. Las ramas remotas todavía conservan la historia antigua; sustituirlas por la copia saneada requiere coordinación con mantenedores y colaboradores.
 2. Licencias de los artefactos Maven tienen metadatos inventariados; falta verificar textos, avisos y recursos de terceros en el paquete candidato.
-3. La corrección de HU05 pasó sus pruebas unitarias, pero la reevaluación posterior del modelo quedó incompleta; repetir los cuatro casos en un modelo cloud con clave segura.
-4. HU06 pasó la prueba de integración; falta demo y aceptación del equipo para cerrarla.
-5. Hace falta definir configuración y operación seguras para una distribución de producción.
+3. Hace falta definir configuración y operación seguras para una distribución de producción.

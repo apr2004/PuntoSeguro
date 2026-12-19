@@ -25,4 +25,4 @@ La historia de usuario #25 pide gestionar roles de administración, docencia, al
 
 La implementación ya está en la rama principal: CENTRO asigna roles y vínculos, el acceso a alumnado se limita por rol y vínculo, y un cambio de rol invalida el JWT anterior. Los tutores legales tienen acceso de solo lectura al alumnado vinculado, sin acceso a Reportes u Observaciones. `StudentAccessIntegrationTest` cubre acceso permitido y denegado, revocación del vínculo y gestión reservada al CENTRO; sus 3 pruebas pasaron el 14/12/2026 con PostgreSQL 17/Testcontainers.
 
-**Estado: implementación y cobertura automatizada presentes; aceptación de equipo pendiente.** Falta demostrar el flujo en la demo y que el equipo/Product Owner acepte los criterios; todavía no se marca HU06 como aceptada.
+**Estado: aceptada por el Product Owner el 18/12/2026**, tras recorrer la aplicación con cada rol y datos ficticios ([registro](aceptacion-po-2026-12-18.md)).

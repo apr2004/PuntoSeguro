@@ -27,11 +27,11 @@ La motivación principal del proyecto se fundamenta en dotar a los centros educa
 *   **Garantizar la protección y la ética digital:** Asegurar que el uso de tecnologías basadas en datos e inteligencia artificial se aplique bajo el cumplimiento riguroso de la privacidad de los menores, priorizando en todo momento la mediación humana.
 
 ## **1.3. Equipo**
-*   Paula Jiménez Fernández
+*   Paula Fernández Jiménez
 *   Daniel Robles Cantos
 *   Javier Urbaneja Benítez
 *   Marina Fernández
-*   Andrea Rodríguez Pérez
+*   Andrea Pérez Rodríguez
 *   María Muñoz Martín
 *   Antonio Martín García
 *   Alfonso Ramos Rojas

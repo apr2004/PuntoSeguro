@@ -5,6 +5,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,24 +79,26 @@ class StudentSummaryIntegrationTest {
         String teacherId = json.readTree(call("GET", "/auth/me", null, teacher).body()).get("id").asText();
         assertEquals(204, call("PUT", "/students/" + studentId + "/teachers/" + teacherId, null, centre).statusCode());
 
+        // Mismo «hoy» que usa el servicio. CURRENT_DATE depende de la zona de la sesión, que en CI es UTC.
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Madrid"));
         jdbc.update("""
                 INSERT INTO asistencia (id_alumno, id_tipo_asistencia, id_plataforma_origen, dia, observaciones)
-                SELECT ?, t.id, p.id, CURRENT_DATE + sample.days, 'Comentario privado de asistencia'
+                SELECT ?, t.id, p.id, CAST(? AS date) + sample.days, 'Comentario privado de asistencia'
                 FROM tipo_asistencia t, plataforma_origen p, (VALUES (0), (-14), (1)) sample(days)
                 WHERE t.nombre = 'Falta' AND p.nombre = 'Manual'
-                """, studentId);
+                """, studentId, today);
         jdbc.update("""
                 INSERT INTO calificacion (id_alumno, id_asignatura, id_plataforma_origen, nota, evaluacion, fecha, observaciones)
-                SELECT ?, a.id, p.id, sample.nota, 'Evaluación privada', CURRENT_DATE + sample.days, 'Comentario privado de nota'
+                SELECT ?, a.id, p.id, sample.nota, 'Evaluación privada', CAST(? AS date) + sample.days, 'Comentario privado de nota'
                 FROM asignatura a, plataforma_origen p, (VALUES (8, 0), (10, -13), (6, -14), (2, -27), (10, -28)) sample(nota, days)
                 WHERE a.nombre = 'Matemáticas' AND p.nombre = 'Manual'
-                """, studentId);
+                """, studentId, today);
         jdbc.update("""
                 INSERT INTO calificacion (id_alumno, id_asignatura, id_plataforma_origen, nota, evaluacion, fecha)
-                SELECT ?, a.id, p.id, 9, 'Evaluación privada', CURRENT_DATE
+                SELECT ?, a.id, p.id, 9, 'Evaluación privada', CAST(? AS date)
                 FROM asignatura a, plataforma_origen p
                 WHERE a.nombre = 'Inglés' AND p.nombre = 'Manual'
-                """, studentId);
+                """, studentId, today);
         for (int i = 1; i <= 6; i++) {
             var observation = call("POST", "/students/" + studentId + "/observations",
                     json.writeValueAsString(Map.of("texto", "Observación ficticia " + i)), teacher);

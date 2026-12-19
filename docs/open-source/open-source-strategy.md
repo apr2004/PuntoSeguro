@@ -13,11 +13,11 @@ Colaboradores esperados: desarrolladores Java/Spring y React; revisores de segur
 
 ## Madurez y prioridades
 
-PuntoSeguro es un prototipo académico funcional, no un producto apto para producción: no integra PASEN y usa servicios LLM configurables. La rama principal implementa el rol de tutor legal y sus vínculos; HU06 sigue pendiente de demo y aceptación del equipo. La evaluación real de HU05 registró un caso ambiguo fallido; se añadió una regla de cautela determinista y falta completar la reevaluación con los cambios más recientes.
+PuntoSeguro es un prototipo académico funcional, no un producto apto para producción: no integra PASEN y usa servicios LLM configurables. La rama principal implementa el rol de tutor legal y sus vínculos; HU05 y HU06 están aceptadas por el Product Owner desde el 18/12/2026 ([registro de aceptación](../sprints/aceptacion-po-2026-12-18.md)). La primera evaluación real de HU05 registró un caso ambiguo fallido; se añadió una regla de cautela determinista y la reevaluación del 18/12/2026 con Groq cumplió los criterios de contenido.
 
 1. Bloquear la publicación hasta concluir la revisión de datos, secretos e historial.
 2. Confirmar la licencia de terceros y los derechos sobre todos los materiales antes de distribuir.
-3. Completar HU05/HU06, la seguridad de producción y las advertencias de uso.
+3. Completar la seguridad de producción y las advertencias de uso.
 
 ## Riesgos
 
