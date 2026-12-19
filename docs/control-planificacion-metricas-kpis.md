@@ -70,4 +70,4 @@ Estas tareas forman parte del plan de trabajo y deben existir en ClickUp con res
 | --- | --- | ---: | --- |
 | Recopilar los datos de los cuatro indicadores y actualizar el registro de métricas | Alfonso Ramos Rojas | 1 h | Semanal; tabla actualizada y fecha de medición |
 | Revisar las desviaciones, bloqueos y acciones correctivas con el equipo | Marina Fernández Serrano | 30 min | Semanal; decisiones y acciones registradas |
-| Validar el informe de métricas y comunicar cambios de alcance o planificación | Javier Urbaneja Benítez | 30 min | Semanal; validación del Product Owner |
+| Validar el informe de métricas y comunicar cambios de alcance o planificación | Javier Urbaneja Benítez | 30 min | Semanal; informe validado y cambios comunicados al Product Owner |

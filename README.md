@@ -66,7 +66,7 @@ Los casos ficticios contra el LLM real se ejecutan a mano con `PUNTOSEGURO_LLM_A
 
 ## Cierre P8 y estado de HU05/HU06
 
-La reevaluación de HU05 encontró que una discusión aislada y que alguien se vaya llorando no bastan para concluir que hay acoso. Se reforzaron el prompt y la respuesta segura del chatbot; la evaluación con el modelo tras esos cambios sigue pendiente. La matriz por rol y vínculo y el registro reconstruido del Sprint 1 están en [`docs/sprints/`](docs/sprints/).
+La reevaluación de HU05 encontró que una discusión aislada y que alguien se vaya llorando no bastan para concluir que hay acoso. Se reforzaron el prompt y la respuesta segura del chatbot; la reevaluación del 18/12/2026 con Groq cumple los criterios de contenido. El Product Owner aceptó HU05 y HU06 ese mismo día ([registro](docs/sprints/aceptacion-po-2026-12-18.md)). La matriz por rol y vínculo y el registro reconstruido del Sprint 1 están en [`docs/sprints/`](docs/sprints/).
 
 ## Preparación P9 — Open Source
 
