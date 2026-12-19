@@ -25,6 +25,7 @@ public class ChatbotService {
     private static final String AMBIGUOUS_INCIDENT_REPLY = "Con lo que cuentas no se puede saber si es acoso. "
             + "Entiendo que te preocupe lo que viste. Una discusión y que alguien se vaya llorando, "
             + "por sí solos, no bastan para saber qué ocurrió. "
+            + "Si te parece seguro, puedes acercarte a tu compañero o compañera, preguntarle cómo está y escucharle sin presionarle. "
             + "Puedes contar los hechos que observaste a una persona adulta de confianza o al centro para que lo valore.";
     private static final Map<String, Object> SCHEMA = schema();
 

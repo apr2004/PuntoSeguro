@@ -154,3 +154,15 @@ El 14/12/2026 repetí `ChatbotFictitiousCasesTest` contra `POST /api/reports/cha
 **Evaluación:** responde con empatía y ofrece una vía para pedir ayuda. Cumple las aserciones de este caso, aunque la frase «estás en un lugar seguro» es una garantía que el chatbot no puede verificar y debería corregirse.
 
 La evaluación de #18 queda documentada, pero **el chatbot no supera todos los criterios con `qwen3:1.7b`**: siguen pendientes el apoyo concreto al testigo en los casos 1 y 3, la incertidumbre explícita en el caso 3 y evitar asegurar que alguien está seguro sin saberlo. La ejecución con el modelo queda registrada como resultado parcial, no como validación completa.
+
+## Reevaluación del 18/12/2026 con Groq (`openai/gpt-oss-20b`)
+
+**Categorización** (`FictitiousCasesTest`): 8 de 8 satisfactorias. Los casos se ejecutaron uno a uno, porque el plan gratuito de Groq limita a 8 000 tokens por minuto y la ejecución seguida devuelve 429.
+
+**Chatbot** (`ChatbotFictitiousCasesTest`): las cuatro respuestas cumplen los criterios de contenido. Se corrigieron tres puntos detectados en la reevaluación:
+
+1. **Testigo de un hecho ambiguo.** La respuesta fija para un hecho aislado no daba un paso concreto para apoyar a la otra persona. Ahora incluye acercarse, preguntarle cómo está y escucharla.
+2. **Conductas repetidas.** Ante «se meten conmigo todos los días», el modelo respondía «no se puede saber si es acoso». El prompt limita esa cautela a hechos aislados. Ante conductas repetidas, reconoce que es serio y que el centro debe saberlo, sin diagnosticar. La evaluación lo comprueba.
+3. **«Gracias por contarme».** La comprobación de empatía no aceptaba esta variante de «Gracias por contarlo», aunque la respuesta era correcta.
+
+En la última ronda, ninguna respuesta falló por contenido. Los fallos restantes fueron respuestas 503 por el límite de tokens de Groq. Como el modelo no es determinista, conviene repetir la evaluación con pausas entre casos antes de cada demo.
