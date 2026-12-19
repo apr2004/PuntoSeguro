@@ -33,3 +33,7 @@ ClickUp mostró los cuatro elementos del sprint en estado **Sprint Backlog**; la
 - **Arrastrar:** cerrar primero la evaluación HU05 cuando los cuatro casos pasen con el modelo elegido; demostrar la implementación de TUTOR_LEGAL y la autorización por vínculo para HU06.
 - **Revalidar estado:** el Product Owner debe actualizar ClickUp y confirmar en una Sprint Review qué criterios se aceptan. No cerrar HU05 por la sola existencia de una evaluación con un fallo.
 - **Cierre administrativo:** este registro no declara el sprint completado. Deja las decisiones y el trabajo pendiente trazables para revisión del equipo.
+
+## Actualización del 18/12/2026
+
+Se han alineado los estados de ClickUp y GitHub con la evidencia de este registro. HU01, HU02 y HU06 pasan a *en revisión* y HU05 a *en curso*. Se reabren #8 y #14, que estaban cerradas sin aceptación registrada. Ninguna historia del sprint se declara aceptada. Detalle en [alineacion-backlog-2026-12-18.md](alineacion-backlog-2026-12-18.md). El 18/12/2026 el Product Owner aceptó HU01, HU02, HU05 y HU06 ([registro de aceptación](aceptacion-po-2026-12-18.md)).

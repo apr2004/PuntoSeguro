@@ -1,9 +1,9 @@
 ---
 name: preparar-pr
-description: Cubre los cambios del backend de UrbanPulse con tests, ejecuta la suite Maven y publica una PR cuando el usuario pida el flujo completo de push y PR.
+description: Cubre los cambios del backend de PuntoSeguro con tests, ejecuta la suite Maven y publica una PR cuando el usuario pida el flujo completo de push y PR.
 ---
 
-# Preparar PR de UrbanPulse
+# Preparar PR de PuntoSeguro
 
 Actívala para publicar el diff actual como PR; una simple revisión o petición de tests usa otro flujo. La solicitud de este flujo incluye commit, push y PR del alcance pedido.
 

@@ -1,6 +1,6 @@
 ---
 name: crear-tests
-description: Crea tests Java para un comportamiento concreto del backend de UrbanPulse, por petición directa o como parte de una feature, bug o PR.
+description: Crea tests Java para un comportamiento concreto del backend de PuntoSeguro, por petición directa o como parte de una feature, bug o PR.
 ---
 
 # Tests del backend
