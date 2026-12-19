@@ -75,6 +75,124 @@ function MeasureCard({ token, path, measure, busy, onEdit }) {
   </article>;
 }
 
+const decisionLabels = { APLICADA: 'Aplicada', DESCARTADA: 'Descartada' };
+
+function DecisionForm({ token, path, kind, onSaved }) {
+  const [decision, setDecision] = useState('');
+  const [observation, setObservation] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const saved = await api(token, `${path}/recommendations/decisions`,
+        body('POST', { medida: kind, decision, observacion: observation }));
+      onSaved(saved);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!decision) return <div className="actions">
+    <button type="button" className="secondary" onClick={() => setDecision('APLICADA')}>Aplicar</button>
+    <button type="button" className="secondary" onClick={() => setDecision('DESCARTADA')}>Descartar</button>
+  </div>;
+  return <form onSubmit={save}>
+    <ErrorMessage message={error} />
+    <label>{decision === 'APLICADA' ? 'Cómo se aplicará' : 'Motivo para descartarla'}
+      <textarea required maxLength={2000} rows={2} value={observation} onChange={event => setObservation(event.target.value)} />
+    </label>
+    {decision === 'APLICADA' && <p className="hint">Se registrará como medida en seguimiento de este caso.</p>}
+    <div className="actions">
+      <button type="submit" className="primary" disabled={busy || !observation.trim()}>
+        {busy ? 'Guardando…' : decision === 'APLICADA' ? 'Confirmar y registrar medida' : 'Confirmar descarte'}
+      </button>
+      <button type="button" className="secondary" disabled={busy} onClick={() => setDecision('')}>Cancelar</button>
+    </div>
+  </form>;
+}
+
+function Recommendations({ token, path, recommendations, onApplied }) {
+  const [decisions, setDecisions] = useState([]);
+  const [advice, setAdvice] = useState(null);
+  const [adviceBusy, setAdviceBusy] = useState(false);
+  const [adviceError, setAdviceError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api(token, `${path}/recommendations/decisions`, { signal: controller.signal })
+      .then(items => { if (!controller.signal.aborted) setDecisions(items); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [token, path]);
+
+  async function requestAdvice() {
+    setAdviceBusy(true);
+    setAdviceError('');
+    try {
+      setAdvice(await api(token, `${path}/recommendations/advice`, { method: 'POST' }));
+    } catch (error) {
+      setAdviceError(error.message);
+    } finally {
+      setAdviceBusy(false);
+    }
+  }
+
+  function saved(decision) {
+    setDecisions(items => [decision, ...items]);
+    if (decision.decision === 'APLICADA') onApplied();
+  }
+
+  const reasons = Object.fromEntries((advice?.recomendaciones ?? []).map(item => [item.medida, item.motivo]));
+  const order = advice?.recomendaciones?.map(item => item.medida) ?? [];
+  const precedents = [...recommendations.precedentes].sort((a, b) =>
+    (order.includes(a.medidaAplicada) ? order.indexOf(a.medidaAplicada) : order.length)
+    - (order.includes(b.medidaAplicada) ? order.indexOf(b.medidaAplicada) : order.length));
+
+  return <div className="entry-form">
+    <div className="section-title">
+      <h3>Orientación a partir de casos anteriores</h3>
+      <button type="button" className="secondary" disabled={adviceBusy} onClick={requestAdvice}>
+        {adviceBusy ? 'Redactando…' : advice ? 'Volver a redactar con IA' : 'Redactar recomendación con IA'}
+      </button>
+    </div>
+    <ErrorMessage message={adviceError} />
+    {advice && (advice.generadaPorIa
+      ? <div className="message" role="status">
+        <p>{advice.resumen}</p>
+        <small>Redactada por IA a partir de datos agrupados y anónimos de casos anteriores. Es orientativa: el equipo del centro decide qué hacer.</small>
+      </div>
+      : <p className="message" role="status">La IA no está disponible. Se muestran los precedentes agrupados sin redactar.</p>)}
+    {precedents.length ? <>
+      <p className="hint">Medidas aplicadas en grupos de al menos tres casos similares. El equipo del centro decide qué hacer.</p>
+      <div className="record-list">{precedents.map(item => {
+        const decision = decisions.find(value => value.medida === item.medidaAplicada);
+        return <article className="record" key={`${item.medidaAplicada}-${item.coincidencias.join('-')}`}>
+          <div>
+            <strong>{measureTypes[item.medidaAplicada]}</strong>
+            {reasons[item.medidaAplicada] && <p>{reasons[item.medidaAplicada]}</p>}
+            <p>Coincidencias · {item.coincidencias.map(value => factorLabels[value]).join(' y ')}</p>
+            <p>{item.resultadosObservados.length
+              ? item.resultadosObservados.map(value => resultLabels[value]).join(' · ')
+              : 'No hay resultados agregados suficientes para mostrar.'}</p>
+            {decision
+              ? <p><small>{decisionLabels[decision.decision]} por {decision.autor.nombre} el {formatDate(decision.fecha)}: {decision.observacion}</small></p>
+              : <DecisionForm token={token} path={path} kind={item.medidaAplicada} onSaved={saved} />}
+          </div>
+        </article>;
+      })}</div>
+    </> : <>
+      <p>No se han encontrado precedentes adecuados con medidas aplicadas.</p>
+      <ul>{recommendations.pautasGenerales.map(item => <li key={item}>{item}</li>)}</ul>
+    </>}
+  </div>;
+}
+
 function CaseDetails({ token, path, current }) {
   const [measures, setMeasures] = useState([]);
   const [recommendations, setRecommendations] = useState(null);
@@ -178,25 +296,8 @@ function CaseDetails({ token, path, current }) {
       </form>
     </div>
     {recommendationError && <p className="message error" role="alert">No se pudo consultar la orientación. {recommendationError}</p>}
-    {recommendations && <div className="entry-form">
-      <h3>Orientación a partir de casos anteriores</h3>
-      {recommendations.precedentes.length ? <>
-        <p className="hint">Medidas aplicadas en grupos de casos similares. El equipo del centro decide qué hacer.</p>
-        <div className="record-list">{recommendations.precedentes.map(item => <article className="record"
-          key={`${item.medidaAplicada}-${item.coincidencias.join('-')}`}>
-          <div>
-            <strong>{measureTypes[item.medidaAplicada]}</strong>
-            <p>Coincidencias · {item.coincidencias.map(value => factorLabels[value]).join(' y ')}</p>
-            <p>{item.resultadosObservados.length
-              ? item.resultadosObservados.map(value => resultLabels[value]).join(' · ')
-              : 'No hay resultados agregados suficientes para mostrar.'}</p>
-          </div>
-        </article>)}</div>
-      </> : <>
-        <p>No hay precedentes comparables con medidas aplicadas.</p>
-        <ul>{recommendations.pautasGenerales.map(item => <li key={item}>{item}</li>)}</ul>
-      </>}
-    </div>}
+    {recommendations && <Recommendations token={token} path={path} recommendations={recommendations}
+      onApplied={() => setRefresh(value => value + 1)} />}
   </>;
 }
 
